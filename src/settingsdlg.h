@@ -156,6 +156,8 @@ private slots:
     void onSidebarSizeFontChanged(int i);
     void onListFontChanged(const QFont &font);
     void onListSizeFontChanged(int i);
+    void onBookInfoFontChanged(const QFont &font);
+    void onBookInfoSizeFontChanged(int i);
     void onAnnotationFontChanged(const QFont &font);
     void onAnnotationSizeFontChanged(int i);
     virtual void reject();
@@ -169,6 +171,7 @@ signals:
     void ChangingTrayIcon(int index, int color);
     void ChangeSidebarFont(const QFont &font);
     void ChangeListFont(const QFont &font);
+    void ChangeBookInfoFont(const QFont &font);
     void ChangeAnnotationFont(const QFont &font);
 };
 

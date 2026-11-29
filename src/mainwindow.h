@@ -61,7 +61,7 @@ private:
     void FillListBooks();
     void FillListBooks(const std::vector<uint> &vBooks, const std::vector<uint> &vCheckedBooks, uint idCurrentAuthor);
     void FillAlphabet(const QString &sAlphabetName);
-    void fillReview(const BookFile& bookFile);
+    void fillReview(const BookFile& bookFile, const QString &sAnnotationFontFamaly = g::options.sAnnotationFontFamaly, quint8 nAnnotationFontSize = g::options.nAnnotationFontSize);
     bool IsBookInList(const SBook &book, uint idTagFilter);
     void checkLetter(const QChar cLetter);
     std::vector<uint> getCheckedBooks(bool bCheckedOnly = false);
@@ -163,6 +163,7 @@ private slots:
     void onExpandAll();
     void onUpdateSidebarFont(const QFont &font);
     void onUpdateListFont(const QFont &font);
+    void onUpdateBookInfoFont(const QFont &font);
     void onUpdateAnnotationFont(const QFont &font);
     void changingTrayIcon(int index, bool bColor);
     void onMinimizeWindow();

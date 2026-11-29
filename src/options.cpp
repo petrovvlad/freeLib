@@ -334,6 +334,8 @@ void Options::setDefault(){
     nSidebarFontSize = nSize;
     sBooksListFontFamaly = sFontFamaly;
     nBooksListFontSize = nSize;
+    sBookInfoFontFamaly= sFontFamaly;
+    nBookInfoFontSize = nSize;
     sAnnotationFontFamaly = sFontFamaly;
     nAnnotationFontSize = nSize;
 }
@@ -439,37 +441,15 @@ void Options::Load(QSharedPointer<QSettings> pSettings)
 
     if(g::bUseGui){
         QFont fontApp = QGuiApplication::font();
-        if(pSettings->contains(u"useSystemFonts"_s)){ //временный блок
-            bUseSytemFonts = pSettings->value(u"useSystemFonts"_s, true).toBool();
-            sBooksListFontFamaly = pSettings->value(u"fontList"_s, fontApp.family()).toString();
-            nBooksListFontSize = pSettings->value(u"fontListSize"_s, fontApp.pointSize()).toUInt();
-            sAnnotationFontFamaly = pSettings->value(u"fontAnnotation"_s, fontApp.family()).toString();
-            nAnnotationFontSize = pSettings->value(u"fontAnnotationSize"_s, fontApp.pointSize()).toUInt();
-            sSidebarFontFamaly = sBooksListFontFamaly;
-            nSidebarFontSize = nBooksListFontSize;
-
-            pSettings->setValue(u"ui.font.usesystem"_s, bUseSytemFonts);
-            pSettings->setValue(u"ui.font.sidebar"_s, sSidebarFontFamaly);
-            pSettings->setValue(u"ui.font.size.sidebar"_s, nSidebarFontSize);
-            pSettings->setValue(u"ui.font.bookslist"_s, sBooksListFontFamaly);
-            pSettings->setValue(u"ui.font.sisze.booklist"_s, nBooksListFontSize);
-            pSettings->setValue(u"ui.font.annotation"_s, sBooksListFontFamaly);
-            pSettings->setValue(u"ui.font.size.annotation"_s, nBooksListFontSize);
-
-            pSettings->remove(u"useSystemFonts"_s);
-            pSettings->remove(u"fontList"_s);
-            pSettings->remove(u"fontListSize"_s);
-            pSettings->remove(u"fontAnnotation"_s);
-            pSettings->remove(u"fontAnnotationSize"_s);
-        }else{
-            bUseSytemFonts = pSettings->value(u"ui.font.usesystem"_s, true).toBool();
-            sSidebarFontFamaly = pSettings->value(u"ui.font.sidebar"_s, fontApp.family()).toString();
-            nSidebarFontSize = pSettings->value(u"ui.font.size.sidebar"_s, fontApp.pointSize()).toUInt();
-            sBooksListFontFamaly = pSettings->value(u"ui.font.bookslist"_s, fontApp.family()).toString();
-            nBooksListFontSize = pSettings->value(u"ui.font.size.booklist"_s, fontApp.pointSize()).toUInt();
-            sAnnotationFontFamaly = pSettings->value(u"ui.font.annotation"_s, fontApp.family()).toString();
-            nAnnotationFontSize = pSettings->value(u"ui.font.size.annotation"_s, fontApp.pointSize()).toUInt();
-        }
+        bUseSytemFonts = pSettings->value(u"ui.font.usesystem"_s, true).toBool();
+        sSidebarFontFamaly = pSettings->value(u"ui.font.sidebar"_s, fontApp.family()).toString();
+        nSidebarFontSize = pSettings->value(u"ui.font.size.sidebar"_s, fontApp.pointSize()).toUInt();
+        sBooksListFontFamaly = pSettings->value(u"ui.font.bookslist"_s, fontApp.family()).toString();
+        nBooksListFontSize = pSettings->value(u"ui.font.size.bookslist"_s, fontApp.pointSize()).toUInt();
+        sBookInfoFontFamaly = pSettings->value(u"ui.font.bookinfo"_s, fontApp.family()).toString();
+        nBookInfoFontSize = pSettings->value(u"ui.font.size.bookinfo"_s, fontApp.pointSize()).toUInt();
+        sAnnotationFontFamaly = pSettings->value(u"ui.font.annotation"_s, fontApp.family()).toString();
+        nAnnotationFontSize = pSettings->value(u"ui.font.size.annotation"_s, fontApp.pointSize()).toUInt();
     }
 
     count = pSettings->beginReadArray(u"export"_s);
@@ -560,7 +540,9 @@ void Options::Save(QSharedPointer<QSettings> pSettings)
     pSettings->setValue(u"ui.font.sidebar"_s, sSidebarFontFamaly);
     pSettings->setValue(u"ui.font.size.sidebar"_s, nSidebarFontSize);
     pSettings->setValue(u"ui.font.bookslist"_s, sBooksListFontFamaly);
-    pSettings->setValue(u"ui.font.size.booklist"_s, nBooksListFontSize);
+    pSettings->setValue(u"ui.font.size.bookslist"_s, nBooksListFontSize);
+    pSettings->setValue(u"ui.font.bookinfo"_s, sBookInfoFontFamaly);
+    pSettings->setValue(u"ui.font.size.bookinfo"_s, nBookInfoFontSize);
     pSettings->setValue(u"ui.font.annotation"_s, sAnnotationFontFamaly);
     pSettings->setValue(u"ui.font.size.annotation"_s, nAnnotationFontSize);
 }

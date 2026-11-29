@@ -104,6 +104,7 @@ SettingsDlg::SettingsDlg(QWidget *parent) :
     connect(ui->Language, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &SettingsDlg::ChangeLanguage);
     connect(ui->sidebarFontSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingsDlg::onSidebarSizeFontChanged);
     connect(ui->listFontSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingsDlg::onListSizeFontChanged);
+    connect(ui->bookInfoSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingsDlg::onBookInfoSizeFontChanged);
     connect(ui->annotationFontSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingsDlg::onAnnotationSizeFontChanged);
 #else
     connect(ui->ExportName, &QComboBox::currentIndexChanged, this, &SettingsDlg::onExportNameCurrentIndexChanged);
@@ -114,11 +115,13 @@ SettingsDlg::SettingsDlg(QWidget *parent) :
     connect(ui->Language, &QComboBox::currentIndexChanged, this, &SettingsDlg::ChangeLanguage);
     connect(ui->sidebarFontSpinBox, &QSpinBox::valueChanged, this, &SettingsDlg::onSidebarSizeFontChanged);
     connect(ui->listFontSpinBox, &QSpinBox::valueChanged, this, &SettingsDlg::onListSizeFontChanged);
+    connect(ui->bookInfoSpinBox, &QSpinBox::valueChanged, this, &SettingsDlg::onBookInfoSizeFontChanged);
     connect(ui->annotationFontSpinBox, &QSpinBox::valueChanged, this, &SettingsDlg::onAnnotationSizeFontChanged);
 #endif
     connect(ui->ExportName->lineEdit(), &QLineEdit::editingFinished, this, &SettingsDlg::ExportNameChanged);
     connect(ui->sidebarFontComboBox, &QFontComboBox::currentFontChanged, this, &SettingsDlg::onSidebarFontChanged);
     connect(ui->listFontComboBox, &QFontComboBox::currentFontChanged, this, &SettingsDlg::onListFontChanged);
+    connect(ui->BookInfoComboBox, &QFontComboBox::currentFontChanged, this, &SettingsDlg::onBookInfoFontChanged);
     connect(ui->annotationFontComboBox, &QFontComboBox::currentFontChanged, this, &SettingsDlg::onAnnotationFontChanged);
 
     ui->treeWidget->setColumnWidth(0, 300);
@@ -333,6 +336,9 @@ void SettingsDlg::LoadSettings()
     font = QFont(options_.sBooksListFontFamaly);
     ui->listFontComboBox->setCurrentFont(font);
     ui->listFontSpinBox->setValue(options_.nBooksListFontSize);
+    font = QFont(options_.sBookInfoFontFamaly);
+    ui->BookInfoComboBox->setCurrentFont(font);
+    ui->bookInfoSpinBox->setValue(options_.nBookInfoFontSize);
     font = QFont(options_.sAnnotationFontFamaly);
     ui->annotationFontComboBox->setCurrentFont(font);
     ui->annotationFontSpinBox->setValue(options_.nAnnotationFontSize);
@@ -391,6 +397,9 @@ void SettingsDlg::reject()
         font.setFamily(g::options.sBooksListFontFamaly);
         font.setPointSize(g::options.nBooksListFontSize);
         emit ChangeListFont(font);
+        font.setFamily(g::options.sBookInfoFontFamaly);
+        font.setPointSize(g::options.nBookInfoFontSize);
+        emit ChangeBookInfoFont(font);
         font.setFamily(g::options.sAnnotationFontFamaly);
         font.setPointSize(g::options.nAnnotationFontSize);
         emit ChangeAnnotationFont(font);
@@ -400,6 +409,12 @@ void SettingsDlg::reject()
         font.setFamily(g::options.sSidebarFontFamaly);
         font.setPointSize(g::options.nSidebarFontSize);
         emit ChangeSidebarFont(font);
+    }
+    if(options_.sBookInfoFontFamaly != g::options.sBookInfoFontFamaly || options_.nBookInfoFontSize != g::options.nBookInfoFontSize)  {
+        QFont font(QGuiApplication::font());
+        font.setFamily(g::options.sBookInfoFontFamaly);
+        font.setPointSize(g::options.nBookInfoFontSize);
+        emit ChangeBookInfoFont(font);
     }
     if(options_.sAnnotationFontFamaly != g::options.sAnnotationFontFamaly || options_.nAnnotationFontSize != g::options.nAnnotationFontSize)  {
         QFont font(QGuiApplication::font());
@@ -538,6 +553,8 @@ void SettingsDlg::btnOK()
     g::options.nSidebarFontSize = options_.nSidebarFontSize;
     g::options.sBooksListFontFamaly = options_.sBooksListFontFamaly;
     g::options.nBooksListFontSize = options_.nBooksListFontSize;
+    g::options.sBookInfoFontFamaly = options_.sBookInfoFontFamaly;
+    g::options.nBookInfoFontSize = options_.nBookInfoFontSize;
     g::options.sAnnotationFontFamaly = options_.sAnnotationFontFamaly;
     g::options.nAnnotationFontSize = options_.nAnnotationFontSize;
 
@@ -784,6 +801,24 @@ void SettingsDlg::onListSizeFontChanged(int i)
     emit ChangeListFont(newFont);
 }
 
+void SettingsDlg::onBookInfoFontChanged(const QFont &font)
+{
+    QFont newFont = QGuiApplication::font();
+    newFont.setFamily(font.family());
+    newFont.setPointSize(ui->bookInfoSpinBox->value());
+    options_.sBookInfoFontFamaly = font.family();
+    emit ChangeBookInfoFont(newFont);
+}
+
+void SettingsDlg::onBookInfoSizeFontChanged(int i)
+{
+    QFont newFont = QGuiApplication::font();
+    newFont.setFamily(ui->BookInfoComboBox->currentFont().family());
+    newFont.setPointSize(i);
+    options_.nBookInfoFontSize = i;
+    emit ChangeBookInfoFont(newFont);
+}
+
 void SettingsDlg::onAnnotationFontChanged(const QFont &font)
 {
     QFont newFont = QGuiApplication::font();
@@ -889,7 +924,7 @@ void SettingsDlg::onBtnSaveExportClicked()
         (ui->ExportName->currentText()), u"freeLib export (*.fle)"_s);
     if(file_name.isEmpty()) [[unlikely]]
         return;
-    auto settings = QSharedPointer<QSettings> (new QSettings(QStandardPaths::writableLocation(QStandardPaths::TempLocation) + u"/freeLib/export.ini"_s, QSettings::IniFormat));
+    auto settings = QSharedPointer<QSettings> (new QSettings(QDir::tempPath() + u"/freeLib/export.ini"_s, QSettings::IniFormat));
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     settings->setIniCodec("UTF-8");
 #endif
@@ -969,7 +1004,7 @@ void SettingsDlg::onBtnOpenExportClicked()
 
 
             {
-                QString font_name = QStandardPaths::writableLocation(QStandardPaths::TempLocation) % u"/"_s % fi.fileName();
+                QString font_name = QDir::tempPath() % u"/freeLib/"_s % fi.fileName();
                 QFile fileFont(font_name);
                 fileFont.remove();
                 if(fileFont.open(QFile::WriteOnly)){
@@ -984,7 +1019,7 @@ void SettingsDlg::onBtnOpenExportClicked()
         }
     }
 
-    QString ini_name = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + u"/export.ini"_s;
+    QString ini_name = QDir::tempPath() + u"/freeLib/export.ini"_s;
     QFile file(ini_name);
     file.remove();
     if(file.open(QFile::WriteOnly)){

@@ -29,30 +29,6 @@
 using namespace std::chrono_literals;
 namespace views = std::ranges::views;
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 10, 0)
-QString sizeToString(uint size)
-{
-    QStringList mem;
-    mem <<QCoreApplication::translate("MainWindow","B")<<QCoreApplication::translate("MainWindow","kB")<<QCoreApplication::translate("MainWindow","MB")<<QCoreApplication::translate("MainWindow","GB")<<QCoreApplication::translate("MainWindow","TB")<<QCoreApplication::translate("MainWindow","PB");
-    uint rest=0;
-    int mem_i=0;
-
-    while(size>1024)
-    {
-        mem_i++;
-        if(mem_i==mem.count())
-        {
-            mem_i--;
-            break;
-        }
-        rest=size%1024;
-        size=size/1024;
-     }
-    double size_d = (float)size + (float)rest / 1024.0;
-    return QString("%L1 %2").arg(size_d,0,'f',mem_i>0?1:0).arg(mem[mem_i]);
-}
-#endif
-
 void addShortcutToToolTip(QToolButton *btn, const QString &sShortCut)
 {
     if(!sShortCut.isEmpty()){
@@ -115,9 +91,9 @@ MainWindow::MainWindow(QWidget *parent) :
         font.setFamily(g::options.sBooksListFontFamaly);
         font.setPointSize(g::options.nBooksListFontSize);
         onUpdateListFont(font);
-        font.setFamily(g::options.sAnnotationFontFamaly);
-        font.setPointSize(g::options.nAnnotationFontSize);
-        onUpdateAnnotationFont(font);
+        font.setFamily(g::options.sBookInfoFontFamaly);
+        font.setPointSize(g::options.nBookInfoFontSize);
+        onUpdateBookInfoFont(font);
     }
 
     ui->tabWidget->setCurrentIndex(0);
@@ -880,6 +856,7 @@ void MainWindow::Settings()
     connect(pDlg, &SettingsDlg::ChangingTrayIcon, this, &MainWindow::changingTrayIcon);
     connect(pDlg, &SettingsDlg::ChangeSidebarFont, this, &MainWindow::onUpdateSidebarFont);
     connect(pDlg, &SettingsDlg::ChangeListFont, this, &MainWindow::onUpdateListFont);
+    connect(pDlg, &SettingsDlg::ChangeBookInfoFont, this, &MainWindow::onUpdateBookInfoFont);
     connect(pDlg, &SettingsDlg::ChangeAnnotationFont, this, &MainWindow::onUpdateAnnotationFont);
 
     if(pDlg->exec() == QDialog::Accepted){
@@ -1498,13 +1475,15 @@ void MainWindow::onSelectBook()
     if(!g::options.bGuiAsyncInfo){
         SLib& lib = g::libs[g::idCurrentLib];
         SBook &book = lib.books[idBook];
-        BookFile bookFile(g::idCurrentLib, idBook);
-        bookFile.open();
+        std::shared_ptr<BookFile> bookFile = std::make_shared<BookFile>(g::idCurrentLib, idBook);
+        bookFile->open();
         if(book.sAnnotation.isEmpty())
-            book.sAnnotation = bookFile.annotation();
-        fillReview(bookFile);
-        QImage cover = bookFile.cover();
+            book.sAnnotation = bookFile->annotation();
+        fillReview(*bookFile);
+        QImage cover = bookFile->cover();
         pCover->setImage(cover);
+        g::activeBooks.clear();
+        g::activeBooks[idBook] = bookFile;
     }
 #if QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)
     else{
@@ -1600,7 +1579,7 @@ uint MainWindow::idSelectedBook()
     return item->data(0, Qt::UserRole).toUInt();
 }
 
-void MainWindow::fillReview(const BookFile &bookFile)
+void MainWindow::fillReview(const BookFile &bookFile, const QString &sAnnotationFontFamaly, quint8 nAnnotationFontSize)
 {
     SLib& lib = g::libs[g::idCurrentLib];
     SBook &book = lib.books[idCurrentBook_];
@@ -1633,26 +1612,25 @@ void MainWindow::fillReview(const BookFile &bookFile)
     }
     QFile file_html(u":/preview.html"_s);
     if(!file_html.open(QIODevice::ReadOnly)){
-        LogWarning << "Error open: " << u":/preview.html"_s;
+        LogWarning << "Error open: preview.html";
         return;
     }
     QString content(file_html.readAll());
     auto size = bookFile.fileSize();
     auto dataFile = bookFile.birthTime();
 
+    QString sAnnotation = u"<div style=\"font-family: '"_s % sAnnotationFontFamaly % u"'; font-size: "_s % QString::number(nAnnotationFontSize) % u"pt;\">"_s
+                          % book.sAnnotation % u"</div>"_s;
+
     QLocale locale;
     QColor colorBInfo = palette().color(QPalette::AlternateBase);
-    content.replace(u"#annotation#"_s, book.sAnnotation).
+    content.replace(u"#annotation#"_s, sAnnotation).
         replace(u"#title#"_s, book.sName).
         replace(u"#author#"_s, sAuthors).
         replace(u"#genre#"_s, sGenres).
         replace(u"#series#"_s, sSeries).
         replace(u"#file_path#"_s, bookFile.filePath()).
-#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
         replace(u"#file_size#"_s, size>0 ?locale.formattedDataSize(size, 1, QLocale::DataSizeTraditionalFormat) : u""_s).
-#else
-        replace(QLatin1String("#file_size#"), size>0 ?sizeToString(size) : QLatin1String("")).
-#endif
         replace(u"#file_data#"_s, dataFile.isValid() ?u"<b>Дата создания:</b> "_s + dataFile.toString(u"dd.MM.yyyy hh:mm:ss"_s) :u""_s).
         replace(u"#file_name#"_s, book.sFile % u"."_s % book.sFormat).
         replace(u"#infobcolor"_s, colorBInfo.name());
@@ -2846,9 +2824,18 @@ void MainWindow::onUpdateListFont(const QFont &font)
     }
 }
 
-void MainWindow::onUpdateAnnotationFont(const QFont &font)
+void MainWindow::onUpdateBookInfoFont(const QFont &font)
 {
     ui->Review->setFont(font);
+}
+
+void MainWindow::onUpdateAnnotationFont(const QFont &font)
+{
+    auto idBook = idSelectedBook();
+    if(g::activeBooks.contains(idBook)){
+        auto bookFile = g::activeBooks.at(idCurrentBook_);
+        fillReview(*bookFile, font.family(), font.pointSize());
+    }
 }
 
 void MainWindow::onSetRating(QTreeWidgetItem *item, uchar nRating)
