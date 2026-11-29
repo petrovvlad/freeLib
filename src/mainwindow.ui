@@ -266,7 +266,7 @@
                  <x>0</x>
                  <y>0</y>
                  <width>400</width>
-                 <height>635</height>
+                 <height>576</height>
                 </rect>
                </property>
                <property name="sizePolicy">
@@ -434,16 +434,6 @@
                    </widget>
                   </item>
                  </layout>
-                </item>
-                <item>
-                 <widget class="QLabel" name="label_10">
-                  <property name="text">
-                   <string>Language:</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QComboBox" name="findLanguage"/>
                 </item>
                 <item>
                  <widget class="QLabel" name="label_15">
