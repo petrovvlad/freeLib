@@ -94,7 +94,7 @@ QByteArray Options::passwordToHash(const QString& password, const QByteArray &sa
 
 void ExportOptions::Save(QSharedPointer<QSettings> pSettings, bool bSavePasswords)
 {
-    pSettings->setValue(QStringLiteral("ExportName"), sName);
+    pSettings->setValue(u"ExportName"_s, sName);
     if(bSavePasswords)
     {
         pSettings->setValue(u"Default"_s, bDefault);
@@ -116,30 +116,30 @@ void ExportOptions::Save(QSharedPointer<QSettings> pSettings, bool bSavePassword
     pSettings->setValue(u"ExportFileName"_s, sExportFileName);
     pSettings->setValue(u"OutputFormat"_s, format);
     pSettings->setValue(u"UseForHttpServer"_s, bUseForHttp);
-    pSettings->setValue(QStringLiteral("dropcaps"), bDropCaps);
-    pSettings->setValue(QStringLiteral("join_series"), bJoinSeries);
-    pSettings->setValue(QStringLiteral("hyphenate"), nHyphenate);
-    pSettings->setValue(QStringLiteral("Vignette"), nVignette);
-    pSettings->setValue(QStringLiteral("userCSS"), bUserCSS);
-    pSettings->setValue(QStringLiteral("UserCSStext"), sUserCSS);
-    pSettings->setValue(QStringLiteral("split_file"), bSplitFile);
-    pSettings->setValue(QStringLiteral("break_after_cupture"), bBreakAfterCupture);
-    pSettings->setValue(QStringLiteral("annotation"), bAnnotation);
-    pSettings->setValue(QStringLiteral("footnotes"), nFootNotes);
-    pSettings->setValue(QStringLiteral("transliteration"), bTransliteration);
-    pSettings->setValue(QStringLiteral("removePersonal"), bRemovePersonal);
-    pSettings->setValue(QStringLiteral("repairCover"), bRepairCover);
-    pSettings->setValue(QStringLiteral("ml_toc"), bMlToc);
-    pSettings->setValue(QStringLiteral("MAXcaptionLevel"), nMaxCaptionLevel);
-    pSettings->setValue(QStringLiteral("authorTranslit"), bAuthorTranslit);
-    pSettings->setValue(QStringLiteral("seriaTranslit"), bSeriesTranslit);
-    pSettings->setValue(QStringLiteral("bookseriestitle"), sBookSeriesTitle);
-    pSettings->setValue(QStringLiteral("authorstring"), sAuthorSring);
-    pSettings->setValue(QStringLiteral("createCover"), bCreateCover);
-    pSettings->setValue(QStringLiteral("createCoverAlways"), bCreateCoverAlways);
-    pSettings->setValue(QStringLiteral("addCoverLabel"), bAddCoverLabel);
-    pSettings->setValue(QStringLiteral("coverLabel"), sCoverLabel);
-    pSettings->setValue(QStringLiteral("content_placement"), nContentPlacement);
+    pSettings->setValue(u"dropcaps"_s, bDropCaps);
+    pSettings->setValue(u"join_series"_s, bJoinSeries);
+    pSettings->setValue(u"hyphenate"_s, nHyphenate);
+    pSettings->setValue(u"Vignette"_s, nVignette);
+    pSettings->setValue(u"userCSS"_s, bUserCSS);
+    pSettings->setValue(u"UserCSStext"_s, sUserCSS);
+    pSettings->setValue(u"split_file"_s, bSplitFile);
+    pSettings->setValue(u"break_after_cupture"_s, bBreakAfterCupture);
+    pSettings->setValue(u"annotation"_s, bAnnotation);
+    pSettings->setValue(u"footnotes"_s, nFootNotes);
+    pSettings->setValue(u"transliteration"_s, bTransliteration);
+    pSettings->setValue(u"removePersonal"_s, bRemovePersonal);
+    pSettings->setValue(u"repairCover"_s, bRepairCover);
+    pSettings->setValue(u"ml_toc"_s, bMlToc);
+    pSettings->setValue(u"MAXcaptionLevel"_s, nMaxCaptionLevel);
+    pSettings->setValue(u"authorTranslit"_s, bAuthorTranslit);
+    pSettings->setValue(u"seriaTranslit"_s, bSeriesTranslit);
+    pSettings->setValue(u"bookseriestitle"_s, sBookSeriesTitle);
+    pSettings->setValue(u"authorstring"_s, sAuthorSring);
+    pSettings->setValue(u"createCover"_s, bCreateCover);
+    pSettings->setValue(u"createCoverAlways"_s, bCreateCoverAlways);
+    pSettings->setValue(u"addCoverLabel"_s, bAddCoverLabel);
+    pSettings->setValue(u"coverLabel"_s, sCoverLabel);
+    pSettings->setValue(u"content_placement"_s, nContentPlacement);
 
     int countFont = vFontExportOptions.size();
     pSettings->beginWriteArray(u"fonts"_s, countFont);
@@ -148,23 +148,23 @@ void ExportOptions::Save(QSharedPointer<QSettings> pSettings, bool bSavePassword
         pSettings->setArrayIndex(iFont);
         FontExportOptions &fontExportOptions = vFontExportOptions[iFont];
 
-        pSettings->setValue(QStringLiteral("use"), fontExportOptions.bUse);
-        pSettings->setValue(QStringLiteral("tag"), fontExportOptions.nTag);
+        pSettings->setValue(u"use"_s, fontExportOptions.bUse);
+        pSettings->setValue(u"tag"_s, fontExportOptions.nTag);
         if(bSavePasswords)
         {
-            pSettings->setValue(QStringLiteral("font"), fontExportOptions.sFont);
-            pSettings->setValue(QStringLiteral("font_b"), fontExportOptions.sFontB);
-            pSettings->setValue(QStringLiteral("font_i"), fontExportOptions.sFontI);
-            pSettings->setValue(QStringLiteral("font_bi"), fontExportOptions.sFontBI);
+            pSettings->setValue(u"font"_s, fontExportOptions.sFont);
+            pSettings->setValue(u"font_b"_s, fontExportOptions.sFontB);
+            pSettings->setValue(u"font_i"_s, fontExportOptions.sFontI);
+            pSettings->setValue(u"font_bi"_s, fontExportOptions.sFontBI);
         }
         else
         {
-            pSettings->setValue(QStringLiteral("font"), QFileInfo(fontExportOptions.sFont).fileName());
-            pSettings->setValue(QStringLiteral("font_b"), QFileInfo(fontExportOptions.sFontB).fileName());
-            pSettings->setValue(QStringLiteral("font_i"), QFileInfo(fontExportOptions.sFontI).fileName());
-            pSettings->setValue(QStringLiteral("font_bi"), QFileInfo(fontExportOptions.sFontBI).fileName());
+            pSettings->setValue(u"font"_s, QFileInfo(fontExportOptions.sFont).fileName());
+            pSettings->setValue(u"font_b"_s, QFileInfo(fontExportOptions.sFontB).fileName());
+            pSettings->setValue(u"font_i"_s, QFileInfo(fontExportOptions.sFontI).fileName());
+            pSettings->setValue(u"font_bi"_s, QFileInfo(fontExportOptions.sFontBI).fileName());
         }
-        pSettings->setValue(QStringLiteral("fontSize"), fontExportOptions.nFontSize);
+        pSettings->setValue(u"fontSize"_s, fontExportOptions.nFontSize);
     }
     pSettings->endArray();
 }
@@ -175,29 +175,29 @@ void ExportOptions::Load(QSharedPointer<QSettings> pSettings)
     if(QStandardPaths::standardLocations(QStandardPaths::HomeLocation).count()>0)
         HomeDir = QStandardPaths::standardLocations(QStandardPaths::HomeLocation).at(0);
 
-    sName = pSettings->value(QStringLiteral("ExportName")).toString();
-    bDefault = pSettings->value(QStringLiteral("Default"), false).toBool();
-    sEmail = pSettings->value(QStringLiteral("Email")).toString();
-    sEmailFrom = pSettings->value(QStringLiteral("from_email")).toString();
-    sEmailSubject = pSettings->value(QStringLiteral("mail_subject")).toString();
-    sEmailServer = pSettings->value(QStringLiteral("EmailServer")).toString();
-    nEmailServerPort = pSettings->value(QStringLiteral("EmailPort"), 25).toUInt();
-    sEmailUser = pSettings->value(QStringLiteral("EmailUser")).toString();
+    sName = pSettings->value(u"ExportName"_s).toString();
+    bDefault = pSettings->value(u"Default"_s, false).toBool();
+    sEmail = pSettings->value(u"Email"_s).toString();
+    sEmailFrom = pSettings->value(u"from_email"_s).toString();
+    sEmailSubject = pSettings->value(u"mail_subject"_s).toString();
+    sEmailServer = pSettings->value(u"EmailServer"_s).toString();
+    nEmailServerPort = pSettings->value(u"EmailPort"_s, 25).toUInt();
+    sEmailUser = pSettings->value(u"EmailUser"_s).toString();
 #ifndef USE_QTKEYCHAIN
-    sEmailPassword =  decodeStr(pSettings->value(QStringLiteral("EmailPassword")).toString()); //TO DO: удалить позже
+    sEmailPassword =  decodeStr(pSettings->value(u"EmailPassword"_s).toString()); //TO DO: удалить позже
 #endif
-    bPostprocessingCopy = pSettings->value(QStringLiteral("PostprocessingCopy"), false).toBool();
-    sDevicePath = pSettings->value(QStringLiteral("DevicePath"),HomeDir).toString();
-    bOriginalFileName = pSettings->value(QStringLiteral("originalFileName"), false).toBool();
-    sExportFileName = pSettings->value(QStringLiteral("ExportFileName"), sDefaultEexpFileName).toString();
-    nEmailPause = pSettings->value(QStringLiteral("PauseMail"), 5).toUInt();
-    nEmailConnectionType = pSettings->value(QStringLiteral("ConnectionType"), 0).toUInt();
-    bDropCaps = pSettings->value(QStringLiteral("dropcaps"), false).toBool();
-    bJoinSeries = pSettings->value(QStringLiteral("join_series"), false).toBool();
-    nHyphenate = pSettings->value(QStringLiteral("hyphenate"), 0).toUInt();
-    nVignette = pSettings->value(QStringLiteral("Vignette"), 0).toUInt();
-    bUserCSS = pSettings->value(QStringLiteral("userCSS"), false).toBool();
-    sUserCSS = pSettings->value(QStringLiteral("UserCSStext"), "").toString();
+    bPostprocessingCopy = pSettings->value(u"PostprocessingCopy"_s, false).toBool();
+    sDevicePath = pSettings->value(u"DevicePath"_s,HomeDir).toString();
+    bOriginalFileName = pSettings->value(u"originalFileName"_s, false).toBool();
+    sExportFileName = pSettings->value(u"ExportFileName"_s, sDefaultEexpFileName).toString();
+    nEmailPause = pSettings->value(u"PauseMail"_s, 5).toUInt();
+    nEmailConnectionType = pSettings->value(u"ConnectionType"_s, 0).toUInt();
+    bDropCaps = pSettings->value(u"dropcaps"_s, false).toBool();
+    bJoinSeries = pSettings->value(u"join_series"_s, false).toBool();
+    nHyphenate = pSettings->value(u"hyphenate"_s, 0).toUInt();
+    nVignette = pSettings->value(u"Vignette"_s, 0).toUInt();
+    bUserCSS = pSettings->value(u"userCSS"_s, false).toBool();
+    sUserCSS = pSettings->value(u"UserCSStext"_s, u""_s).toString();
     bSplitFile = pSettings->value(u"split_file"_s, true).toBool();
     QVariant varOutputFormat = pSettings->value(u"OutputFormat"_s);
     QString sFormat = varOutputFormat.toString();
@@ -214,39 +214,39 @@ void ExportOptions::Load(QSharedPointer<QSettings> pSettings)
     else
         format = varOutputFormat.value<ExportFormat>();
     bUseForHttp = pSettings->value(u"UseForHttpServer"_s, true).toBool();
-    bBreakAfterCupture = pSettings->value(QStringLiteral("break_after_cupture"), true).toBool();
-    bAnnotation = pSettings->value(QStringLiteral("annotation"), false).toBool();
-    nFootNotes = pSettings->value(QStringLiteral("footnotes"), 0).toUInt();
-    bAskPath = pSettings->value(QStringLiteral("askPath"), true).toBool();
-    bTransliteration = pSettings->value(QStringLiteral("transliteration"), false).toBool();
-    bRemovePersonal = pSettings->value(QStringLiteral("removePersonal"), false).toBool();
-    bRepairCover = pSettings->value(QStringLiteral("repairCover"), true).toBool();
-    bMlToc = pSettings->value(QStringLiteral("ml_toc"), true).toBool();
-    nMaxCaptionLevel = pSettings->value(QStringLiteral("MAXcaptionLevel"), 2).toUInt();
-    bSeriesTranslit = pSettings->value(QStringLiteral("seriaTranslit"), false).toBool();
-    bAuthorTranslit = pSettings->value(QStringLiteral("authorTranslit"), false).toBool();
-    sBookSeriesTitle = pSettings->value(QStringLiteral("bookseriestitle")).toString();
-    sAuthorSring = pSettings->value(QStringLiteral("authorstring")).toString();
-    bCreateCover = pSettings->value(QStringLiteral("createCover"), false).toBool();
-    bCreateCoverAlways = pSettings->value(QStringLiteral("createCoverAlways"), false).toBool();
-    bAddCoverLabel = pSettings->value(QStringLiteral("addCoverLabel"), false).toBool();
-    sCoverLabel = pSettings->value(QStringLiteral("coverLabel")).toString();
-    sSendTo = pSettings->value(QStringLiteral("sendTo"), QStringLiteral("device")).toString();
-    sCurrentTool = pSettings->value(QStringLiteral("current_tool")).toString();
-    nContentPlacement = pSettings->value(QStringLiteral("content_placement"), 0).toUInt();
-    int countFonts = pSettings->beginReadArray(QStringLiteral("fonts"));
+    bBreakAfterCupture = pSettings->value(u"break_after_cupture"_s, true).toBool();
+    bAnnotation = pSettings->value(u"annotation"_s, false).toBool();
+    nFootNotes = pSettings->value(u"footnotes"_s, 0).toUInt();
+    bAskPath = pSettings->value(u"askPath"_s, true).toBool();
+    bTransliteration = pSettings->value(u"transliteration"_s, false).toBool();
+    bRemovePersonal = pSettings->value(u"removePersonal"_s, false).toBool();
+    bRepairCover = pSettings->value(u"repairCover"_s, true).toBool();
+    bMlToc = pSettings->value(u"ml_toc"_s, true).toBool();
+    nMaxCaptionLevel = pSettings->value(u"MAXcaptionLevel"_s, 2).toUInt();
+    bSeriesTranslit = pSettings->value(u"seriaTranslit"_s, false).toBool();
+    bAuthorTranslit = pSettings->value(u"authorTranslit"_s, false).toBool();
+    sBookSeriesTitle = pSettings->value(u"bookseriestitle"_s).toString();
+    sAuthorSring = pSettings->value(u"authorstring"_s).toString();
+    bCreateCover = pSettings->value(u"createCover"_s, false).toBool();
+    bCreateCoverAlways = pSettings->value(u"createCoverAlways"_s, false).toBool();
+    bAddCoverLabel = pSettings->value(u"addCoverLabel"_s, false).toBool();
+    sCoverLabel = pSettings->value(u"coverLabel"_s).toString();
+    sSendTo = pSettings->value(u"sendTo"_s, u"device"_s).toString();
+    sCurrentTool = pSettings->value(u"current_tool"_s).toString();
+    nContentPlacement = pSettings->value(u"content_placement"_s, 0).toUInt();
+    int countFonts = pSettings->beginReadArray(u"fonts"_s);
     vFontExportOptions.resize(countFonts);
     for(int i=0; i<countFonts; i++)
     {
         pSettings->setArrayIndex(i);
         FontExportOptions &fontExport = vFontExportOptions[i];
-        fontExport.bUse = pSettings->value(QStringLiteral("use")).toBool();
-        fontExport.nTag = pSettings->value(QStringLiteral("tag")).toInt(),
-        fontExport.sFont = pSettings->value(QStringLiteral("font")).toString(),
-        fontExport.sFontB = pSettings->value(QStringLiteral("font_b")).toString(),
-        fontExport.sFontI = pSettings->value(QStringLiteral("font_i")).toString(),
-        fontExport.sFontBI = pSettings->value(QStringLiteral("font_bi")).toString(),
-        fontExport.nFontSize = pSettings->value(QStringLiteral("fontSize"), 100).toInt();
+        fontExport.bUse = pSettings->value(u"use"_s).toBool();
+        fontExport.nTag = pSettings->value(u"tag"_s).toInt(),
+        fontExport.sFont = pSettings->value(u"font"_s).toString(),
+        fontExport.sFontB = pSettings->value(u"font_b"_s).toString(),
+        fontExport.sFontI = pSettings->value(u"font_i"_s).toString(),
+        fontExport.sFontBI = pSettings->value(u"font_bi"_s).toString(),
+        fontExport.nFontSize = pSettings->value(u"fontSize"_s, 100).toInt();
     }
     pSettings->endArray();
 }
@@ -358,7 +358,7 @@ void Options::Load(QSharedPointer<QSettings> pSettings)
     sAlphabetName = pSettings->value(u"localeABC"_s, QLocale::system().name().left(2)).toString();
     sUiLanguageName = pSettings->value(u"localeUI"_s, QLocale::system().name()).toString();
     QString sAppDir = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation).constFirst();
-    sDatabasePath = pSettings->value(u"database_path"_s, QString(sAppDir + QStringLiteral("/freeLib.sqlite"))).toString();
+    sDatabasePath = pSettings->value(u"database_path"_s, QString(sAppDir + u"/freeLib.sqlite"_s)).toString();
     nIconTray = pSettings->value(u"tray_icon"_s, 0).toInt();
     bTrayColor = pSettings->value(u"tray_color"_s, 0).toBool();
     bCloseDlgAfterExport = pSettings->value(u"CloseExpDlg"_s, true).toBool();
@@ -406,21 +406,21 @@ void Options::Load(QSharedPointer<QSettings> pSettings)
         pSettings->remove(u"portHttp"_s);
     }else
         nHttpPort = pSettings->value(u"net.port"_s, nDefaultHttpPort).toInt();
-    nOpdsBooksPerPage = pSettings->value(QStringLiteral("books_per_page"), 15).toInt();
-    nProxyType = pSettings->value(QStringLiteral("proxy_type"), 0).toInt();
-    nProxyPort = pSettings->value(QStringLiteral("proxy_port"), nDefaultProxyPort).toInt();
-    sProxyHost = pSettings->value(QStringLiteral("proxy_host")).toString();
-    sProxyUser = pSettings->value(QStringLiteral("proxy_password")).toString(); //TO DO: удалить позже
-    sProxyPassword = pSettings->value(QStringLiteral("proxy_user")).toString();
+    nOpdsBooksPerPage = pSettings->value(u"books_per_page"_s, 15).toInt();
+    nProxyType = pSettings->value(u"proxy_type"_s, 0).toInt();
+    nProxyPort = pSettings->value(u"proxy_port"_s, nDefaultProxyPort).toInt();
+    sProxyHost = pSettings->value(u"proxy_host"_s).toString();
+    sProxyUser = pSettings->value(u"proxy_password"_s).toString(); //TO DO: удалить позже
+    sProxyPassword = pSettings->value(u"proxy_user"_s).toString();
 #endif
     nCacheSize = pSettings->value(u"CacheSize"_s, 10).toLongLong()*1024*1024;
 
-    int count = pSettings->beginReadArray(QStringLiteral("application"));
+    int count = pSettings->beginReadArray(u"application"_s);
     for(int i=0; i<count; i++)
     {
         pSettings->setArrayIndex(i);
-        QString sExt = pSettings->value(QStringLiteral("ext")).toString();
-        QString sApp = pSettings->value(QStringLiteral("app")).toString();
+        QString sExt = pSettings->value(u"ext"_s).toString();
+        QString sApp = pSettings->value(u"app"_s).toString();
         applications[sExt] = sApp;
     }
     pSettings->endArray();
@@ -606,7 +606,7 @@ void Options::readPasswords()
     for(int iExport=0; iExport<countExport; iExport++){
         if(vExportOptions[iExport].sSendTo == u"e-mail"){
             settings->setArrayIndex(iExport);
-            vExportOptions[iExport].sEmailPassword =  decodeStr(settings->value(QStringLiteral("EmailPassword")).toString());
+            vExportOptions[iExport].sEmailPassword = decodeStr(settings->value(u"EmailPassword"_s).toString());
         }
     }
     settings->endArray();
