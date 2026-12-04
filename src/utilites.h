@@ -52,7 +52,7 @@ struct std::hash<QString> {
 #endif
 
 template <typename T>
-bool contains(const std::vector<T> &v, T id)
+bool contains(const std::vector<T> &v, const T &id)
 {
     return std::ranges::find(v, id) != v.end();
 }
@@ -74,7 +74,7 @@ inline std::vector<tag> vTags;
 
 QString RelativeToAbsolutePath(QString path);
 bool openDB(const QString &sName);
-QString Transliteration(QString str);
+QString Transliteration(QStringView str);
 bool localeStringCompare(const QString &str1, const QString &str2);
 #ifdef USE_HTTSERVER
 void setProxy();
@@ -102,8 +102,12 @@ template <typename T, typename SequenceType, typename MapFunctor>
 void blockingMap(const std::unordered_map<T, SequenceType> &sequence, MapFunctor &&map)
 {
     std::vector<T> v;
+#if __cplusplus >= 202302L
+    v = std::ranges::to<std::vector<T>>(sequence | std::views::keys);
+#else
     v.reserve(sequence.size());
     std::ranges::copy(sequence | std::views::keys,  std::back_inserter(v));
+#endif
 
     QtConcurrent::blockingMap(v, [&](T id) {
         const auto &a = sequence.at(id);

@@ -8,7 +8,7 @@
 #include <QApplication>
 #include <QStandardPaths>
 #include <QDir>
-#include <QtConcurrent>
+#include <QtConcurrent/qtconcurrentrun.h>
 
 #include "qarchive.h"
 #include "utilites.h"
@@ -18,337 +18,319 @@ void loadLibrary(uint idLibrary)
 {
     if(idLibrary == 0)
         return;
-    if(!QSqlDatabase::database(u"libdb"_s, false).isOpen())
-        return;
 
     qint64 timeStart, timeEnd;
     if(g::bVerbose)
         timeStart = QDateTime::currentMSecsSinceEpoch();
 
-    QSqlQuery query(QSqlDatabase::database(u"libdb"_s));
-    query.setForwardOnly(true);
-    if(!query.exec(u"SELECT id FROM lib WHERE id=%1;"_s.arg(idLibrary)) || !query.first()) [[unlikely]]
-        return;
-    SLib& lib = g::libs[idLibrary];
-    auto future = QtConcurrent::run([idLibrary, &lib]()
     {
+        QSqlDatabase db = QSqlDatabase::cloneDatabase(u"libdb"_s, u"loaddb"_s);
+        if (!db.open()) [[unlikely]]
         {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
-            QSqlDatabase dbReadAuthors = QSqlDatabase::cloneDatabase(u"libdb"_s, u"readauthors"_s);
-#else
-            QFileInfo fi(RelativeToAbsolutePath(g::options.sDatabasePath));
-            QString sDbFile = fi.canonicalFilePath();
-            QSqlDatabase dbReadAuthors = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("readauthors"));
-            dbReadAuthors.setDatabaseName(sDbFile);
-#endif
-            lib.authors.clear();
-            lib.authors.emplace(0, SAuthor());
-            if (!dbReadAuthors.open()) [[unlikely]]
-            {
-                LogWarning << dbReadAuthors.lastError().text();
-                return;
-            }
-            QSqlQuery query(dbReadAuthors);
-            query.setForwardOnly(true);
-
-            lib.series.clear();
-            query.prepare(u"SELECT id, name FROM seria WHERE id_lib=:id_lib;"_s);
-            //                     0   1
-            query.bindValue(u":id_lib"_s, idLibrary);
-            if(!query.exec()) [[unlikely]]
-                LogWarning << query.lastError().text();
-            while (query.next()) {
-                uint idSeries = query.value(0).toUInt();
-                QString sName = query.value(1).toString();
-                lib.series[idSeries].sName = sName;
-            }
-            query.prepare(u"SELECT seria_tag.id_seria, seria_tag.id_tag FROM seria_tag INNER JOIN seria ON seria.id = seria_tag.id_seria WHERE seria.id_lib = :id_lib"_s);
-            query.bindValue(u":id_lib"_s,idLibrary);
-            if(!query.exec()) [[unlikely]]
-                LogWarning << query.lastError().text();
-            while (query.next()) {
-                uint idSeries = query.value(0).toUInt();
-                uint idTag = query.value(1).toUInt();
-                if(lib.series.contains(idSeries))
-                    lib.series[idSeries].idTags.insert(idTag);
-            }
-
-            query.prepare(u"SELECT author.id, name1, name2, name3 FROM author WHERE id_lib=:id_lib;"_s);
-            //                     0          1      2      3
-            query.bindValue(u":id_lib"_s, idLibrary);
-            query.exec();
-            while (query.next()) {
-                uint idAuthor = query.value(0).toUInt();
-                SAuthor &author = lib.authors[idAuthor];
-                author.sFirstName = query.value(2).toString().trimmed();;
-                author.sLastName = query.value(1).toString().trimmed();;
-                author.sMiddleName = query.value(3).toString().trimmed();;
-            }
-            query.prepare(u"SELECT author_tag.id_author, author_tag.id_tag FROM author_tag INNER JOIN author ON author.id = author_tag.id_author WHERE author.id_lib = :id_lib"_s);
-            //                     0                     1
-            query.bindValue(u":id_lib"_s, idLibrary);
-            if(!query.exec()) [[unlikely]]
-                LogWarning << query.lastError().text();
-            while (query.next()) {
-                uint idAuthor = query.value(0).toUInt();
-                uint idTag = query.value(1).toUInt();
-                if(lib.authors.contains(idAuthor))
-                    lib.authors[idAuthor].idTags.insert(idTag);
-            }
+            LogWarning << db.lastError().text();
+            return;
         }
-        QSqlDatabase::removeDatabase(u"readauthors"_s);
-    });
+
+        QSqlQuery query(db);
+
+        query.setForwardOnly(true);
+        if(!query.exec(u"SELECT id FROM lib WHERE id=%1;"_s.arg(idLibrary)) || !query.first()) [[unlikely]]
+            return;
+        SLib& lib = g::libs[idLibrary];
+        auto future = QtConcurrent::run([idLibrary, &lib]()
+        {
+            {
+                QSqlDatabase dbReadAuthors = QSqlDatabase::cloneDatabase(u"libdb"_s, u"readauthors"_s);
+                lib.authors.clear();
+                lib.authors.emplace(0, SAuthor());
+                if (!dbReadAuthors.open()) [[unlikely]]
+                {
+                    LogWarning << dbReadAuthors.lastError().text();
+                    return;
+                }
+                QSqlQuery query(dbReadAuthors);
+                query.setForwardOnly(true);
+
+                lib.series.clear();
+                query.prepare(u"SELECT id, name FROM seria WHERE id_lib=:id_lib;"_s);
+                //                     0   1
+                query.bindValue(u":id_lib"_s, idLibrary);
+                if(!query.exec()) [[unlikely]]
+                    LogWarning << query.lastError().text();
+                while (query.next()) {
+                    uint idSeries = query.value(0).toUInt();
+                    QString sName = query.value(1).toString();
+                    lib.series[idSeries].sName = sName;
+                }
+                query.prepare(u"SELECT seria_tag.id_seria, seria_tag.id_tag FROM seria_tag INNER JOIN seria ON seria.id = seria_tag.id_seria WHERE seria.id_lib = :id_lib"_s);
+                query.bindValue(u":id_lib"_s,idLibrary);
+                if(!query.exec()) [[unlikely]]
+                    LogWarning << query.lastError().text();
+                while (query.next()) {
+                    uint idSeries = query.value(0).toUInt();
+                    uint idTag = query.value(1).toUInt();
+                    if(lib.series.contains(idSeries))
+                        lib.series[idSeries].idTags.insert(idTag);
+                }
+
+                query.prepare(u"SELECT author.id, name1, name2, name3 FROM author WHERE id_lib=:id_lib;"_s);
+                //                     0          1      2      3
+                query.bindValue(u":id_lib"_s, idLibrary);
+                query.exec();
+                while (query.next()) {
+                    uint idAuthor = query.value(0).toUInt();
+                    SAuthor &author = lib.authors[idAuthor];
+                    author.sFirstName = query.value(2).toString().trimmed();;
+                    author.sLastName = query.value(1).toString().trimmed();;
+                    author.sMiddleName = query.value(3).toString().trimmed();;
+                }
+                query.prepare(u"SELECT author_tag.id_author, author_tag.id_tag FROM author_tag INNER JOIN author ON author.id = author_tag.id_author WHERE author.id_lib = :id_lib"_s);
+                //                     0                     1
+                query.bindValue(u":id_lib"_s, idLibrary);
+                if(!query.exec()) [[unlikely]]
+                    LogWarning << query.lastError().text();
+                while (query.next()) {
+                    uint idAuthor = query.value(0).toUInt();
+                    uint idTag = query.value(1).toUInt();
+                    if(lib.authors.contains(idAuthor))
+                        lib.authors[idAuthor].idTags.insert(idTag);
+                }
+            }
+            QSqlDatabase::removeDatabase(u"readauthors"_s);
+        });
 
 #ifdef __cpp_lib_atomic_wait
-    std::atomic_int_fast32_t anCount[2] = {0, 0};
-    std::atomic_uint anTotalCount{0};
-    std::atomic_flag abFinished;
+        std::atomic_int_fast32_t anCount[2] = {0, 0};
+        std::atomic_uint anTotalCount{0};
+        std::atomic_flag abFinished;
 
 
-    const uint sizeBufffer{30000};
-    constexpr uint nColCount = 13;
-    QVariant *buff = new QVariant[nColCount*sizeBufffer*2];
+        const uint sizeBufffer{30000};
+        constexpr uint nColCount = 13;
+        QVariant *buff = new QVariant[nColCount*sizeBufffer*2];
 
-    auto futureReadBooks = QtConcurrent::run([&]
-    {
+        auto futureReadBooks = QtConcurrent::run([&]
         {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
-            QSqlDatabase dbReadBooks = QSqlDatabase::cloneDatabase(QStringLiteral("libdb"), QStringLiteral("readdb"));
-#else //QT_VERSION
-            QFileInfo fi(RelativeToAbsolutePath(g::options.sDatabasePath));
-            QString sDbFile = fi.canonicalFilePath();
-            QSqlDatabase dbReadBooks = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("importdb"));
-            dbReadBooks.setDatabaseName(sDbFile);
-#endif //QT_VERSION
-            uint nBuff = 0;
-            if (!dbReadBooks.open()) [[unlikely]]
             {
-                LogWarning << dbReadBooks.lastError().text();
-                return;
-            }
-            QSqlQuery query(dbReadBooks);
-            query.setForwardOnly(true);
-            query.prepare(u"SELECT id, name, star, language, file, size, deleted, date, format, id_inlib, archive, first_author_id, keys FROM book WHERE id_lib=:id_lib;"_s);
-            //                     0   1     2     3         4     5     6        7     8       9         10       11               12
-            query.bindValue(u":id_lib"_s, idLibrary);
-            if(!query.exec()) [[unlikely]]
-                LogWarning << query.lastError().text();
-            uint i = 0;
-            while (query.next()) {
-                anCount[nBuff].wait(sizeBufffer);
-                int k = nBuff * nColCount * sizeBufffer + i * nColCount;
-                for(int iValue = 0; iValue<nColCount; iValue++){
-                    buff[k + iValue] = query.value(iValue);
+                QSqlDatabase dbReadBooks = QSqlDatabase::cloneDatabase(u"libdb"_s, u"readdb"_s);
+                uint nBuff = 0;
+                if (!dbReadBooks.open()) [[unlikely]]
+                {
+                    LogWarning << dbReadBooks.lastError().text();
+                    return;
                 }
-                if(++i == sizeBufffer) [[unlikely]]{
-                    i = 0;
-                    anTotalCount += sizeBufffer;
-                    anCount[nBuff].store(sizeBufffer);
-                    anCount[nBuff].notify_one();
-                    nBuff = (nBuff==0) ?1 :0;
+                QSqlQuery query(dbReadBooks);
+                query.setForwardOnly(true);
+                query.prepare(u"SELECT id, name, star, language, file, size, deleted, date, format, id_inlib, archive, first_author_id, keys FROM book WHERE id_lib=:id_lib;"_s);
+                //                     0   1     2     3         4     5     6        7     8       9         10       11               12
+                query.bindValue(u":id_lib"_s, idLibrary);
+                if(!query.exec()) [[unlikely]]
+                    LogWarning << query.lastError().text();
+                uint i = 0;
+                while (query.next()) {
+                    anCount[nBuff].wait(sizeBufffer);
+                    int k = nBuff * nColCount * sizeBufffer + i * nColCount;
+                    for(int iValue = 0; iValue<nColCount; iValue++){
+                        buff[k + iValue] = query.value(iValue);
+                    }
+                    if(++i == sizeBufffer) [[unlikely]]{
+                        i = 0;
+                        anTotalCount += sizeBufffer;
+                        anCount[nBuff].store(sizeBufffer);
+                        anCount[nBuff].notify_one();
+                        nBuff = (nBuff==0) ?1 :0;
+                    }
                 }
+                anTotalCount += i;
+                anCount[nBuff].store(i);
+                anCount[nBuff].notify_all();
+                abFinished.test_and_set();
+
             }
-            anTotalCount += i;
-            anCount[nBuff].store(i);
+            QSqlDatabase::removeDatabase(u"readdb"_s);
+        });
+
+        lib.books.clear();
+        uint nBuff = 0;
+        uint nTotalCount{0};
+        while(!abFinished.test(std::memory_order_acquire) || nTotalCount != anTotalCount){
+            anCount[nBuff].wait(-1);
+            uint nCount = anCount[nBuff].load();
+            for(uint i =0; i<nCount; i++){
+                nTotalCount++;
+                uint k = nBuff * nColCount * sizeBufffer + i * nColCount;
+                QString sName = buff[k + 1].toString();
+                if(sName.isEmpty()) [[unlikely]]
+                    continue;
+                uint id = buff[k].toUInt();
+                SBook &book = lib.books[id];
+                book.sName = sName;
+                book.nStars = qvariant_cast<uchar>(buff[k+2]);
+                QString sLanguage = buff[k + 3].toString().toLower();
+                auto iLang = std::ranges::find(lib.vLanguages, sLanguage);
+                int idLanguage = iLang - lib.vLanguages.cbegin();
+                if(idLanguage == lib.vLanguages.size()) [[unlikely]]
+                    lib.vLanguages.push_back(std::move(sLanguage));
+                book.idLanguage = static_cast<uchar>(idLanguage);
+                book.sFile = buff[k + 4].toString();
+                book.nSize = buff[k + 5].toUInt();
+                book.bDeleted = buff[k + 6].toBool();
+                book.date = buff[k + 7].toDate();
+                if(lib.earliestDate_.isNull() || book.date<lib.earliestDate_)
+                    lib.earliestDate_ = book.date;
+                book.sFormat = buff[k + 8].toString();
+                book.idInLib = buff[k + 9].toUInt();
+                book.sArchive = buff[k + 10].toString();
+                book.idFirstAuthor = buff[k + 11].toUInt();
+                book.sKeywords = buff[k + 12].toString();
+            }
+            anCount[nBuff].store(-1);
             anCount[nBuff].notify_all();
-            abFinished.test_and_set();
-
+            nBuff = (nBuff==0) ?1 :0;
         }
-        QSqlDatabase::removeDatabase(u"readdb"_s);
-    });
-
-    lib.books.clear();
-    uint nBuff = 0;
-    uint nTotalCount{0};
-    while(!abFinished.test(std::memory_order_acquire) || nTotalCount != anTotalCount){
-        anCount[nBuff].wait(-1);
-        uint nCount = anCount[nBuff].load();
-        for(uint i =0; i<nCount; i++){
-            nTotalCount++;
-            uint k = nBuff * nColCount * sizeBufffer + i * nColCount;
-            QString sName = buff[k + 1].toString();
-            if(sName.isEmpty()) [[unlikely]]
+        delete[] buff;
+#else //__cpp_lib_atomic_wait
+        lib.books.clear();
+        query.prepare(u"SELECT id, name, star, language, file, size, deleted, date, format, id_inlib, archive, first_author_id, keys FROM book WHERE id_lib=:id_lib;"_s);
+        //                     0   1     2     3         4     5     6        7     8       9         10       11               12
+        query.bindValue(u":id_lib"_s,idLibrary);
+        if(!query.exec())
+            LogWarning << query.lastError().text();
+        while (query.next()) {
+            QString sName = query.value(1).toString();
+            if(sName.isEmpty())
                 continue;
-            uint id = buff[k].toUInt();
+            uint id = query.value(0).toUInt();
             SBook &book = lib.books[id];
             book.sName = sName;
-            book.nStars = qvariant_cast<uchar>(buff[k+2]);
-            QString sLanguage = buff[k + 3].toString().toLower();
-            auto iLang = std::ranges::find(lib.vLanguages, sLanguage);
-            int idLanguage = iLang - lib.vLanguages.cbegin();
-            if(idLanguage == lib.vLanguages.size()) [[unlikely]]
-                lib.vLanguages.push_back(std::move(sLanguage));
+            book.nStars = qvariant_cast<uchar>(query.value(2));
+            QString sLaguage = query.value(3).toString().toLower();
+            auto iLang = std::find(lib.vLaguages.cbegin(), lib.vLaguages.cend(), sLaguage);
+            int idLanguage = iLang - lib.vLaguages.cbegin();
+            if(idLanguage == lib.vLaguages.size())
+                lib.vLaguages.push_back(sLaguage);
             book.idLanguage = static_cast<uchar>(idLanguage);
-            book.sFile = buff[k + 4].toString();
-            book.nSize = buff[k + 5].toUInt();
-            book.bDeleted = buff[k + 6].toBool();
-            book.date = buff[k + 7].toDate();
+            book.sFile = query.value(4).toString();
+            book.nSize = query.value(5).toUInt();
+            book.bDeleted = query.value(6).toBool();
+            book.date = query.value(7).toDate();
             if(lib.earliestDate_.isNull() || book.date<lib.earliestDate_)
                 lib.earliestDate_ = book.date;
-            book.sFormat = buff[k + 8].toString();
-            book.idInLib = buff[k + 9].toUInt();
-            book.sArchive = buff[k + 10].toString();
-            book.idFirstAuthor = buff[k + 11].toUInt();
-            book.sKeywords = buff[k + 12].toString();
+            book.sFormat = query.value(8).toString();
+            book.idInLib = query.value(9).toUInt();
+            book.sArchive = query.value(10).toString();
+            book.idFirstAuthor = query.value(11).toUInt();
+            book.sKeywords = query.value(12).toString();
         }
-        anCount[nBuff].store(-1);
-        anCount[nBuff].notify_all();
-        nBuff = (nBuff==0) ?1 :0;
-    }
-    delete[] buff;
-#else //__cpp_lib_atomic_wait
-    lib.books.clear();
-    query.prepare(u"SELECT id, name, star, language, file, size, deleted, date, format, id_inlib, archive, first_author_id, keys FROM book WHERE id_lib=:id_lib;"_s);
-    //                     0   1     2     3         4     5     6        7     8       9         10       11               12
-    query.bindValue(u":id_lib"_s,idLibrary);
-    if(!query.exec())
-        LogWarning << query.lastError().text();
-    while (query.next()) {
-        QString sName = query.value(1).toString();
-        if(sName.isEmpty())
-            continue;
-        uint id = query.value(0).toUInt();
-        SBook &book = lib.books[id];
-        book.sName = sName;
-        book.nStars = qvariant_cast<uchar>(query.value(2));
-        QString sLaguage = query.value(3).toString().toLower();
-        auto iLang = std::find(lib.vLaguages.cbegin(), lib.vLaguages.cend(), sLaguage);
-        int idLanguage = iLang - lib.vLaguages.cbegin();
-        if(idLanguage == lib.vLaguages.size())
-            lib.vLaguages.push_back(sLaguage);
-        book.idLanguage = static_cast<uchar>(idLanguage);
-        book.sFile = query.value(4).toString();
-        book.nSize = query.value(5).toUInt();
-        book.bDeleted = query.value(6).toBool();
-        book.date = query.value(7).toDate();
-        if(lib.earliestDate_.isNull() || book.date<lib.earliestDate_)
-            lib.earliestDate_ = book.date;
-        book.sFormat = query.value(8).toString();
-        book.idInLib = query.value(9).toUInt();
-        book.sArchive = query.value(10).toString();
-        book.idFirstAuthor = query.value(11).toUInt();
-        book.sKeywords = query.value(12).toString();
-    }
 #endif //__cpp_lib_atomic_wait
-    future.waitForFinished();
+        future.waitForFinished();
 
 #ifdef __cpp_lib_atomic_wait
-    futureReadBooks.waitForFinished();
+        futureReadBooks.waitForFinished();
 #endif
 
-    future = QtConcurrent::run([idLibrary, &lib]()
-    {
+        future = QtConcurrent::run([idLibrary, &lib]()
         {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
-            QSqlDatabase dbReadGenre = QSqlDatabase::cloneDatabase(u"libdb"_s, u"readgenre"_s);
-#else
-            QFileInfo fi(RelativeToAbsolutePath(g::options.sDatabasePath));
-            QString sDbFile = fi.canonicalFilePath();
-            QSqlDatabase dbReadGenre = QSqlDatabase::addDatabase(u"QSQLITE"_s, u"readgenre"_s);
-            dbReadGenre.setDatabaseName(sDbFile);
-#endif
-            if (!dbReadGenre.open()) [[unlikely]]
             {
-                LogWarning << dbReadGenre.lastError().text();
-                return;
-            }
-            QSqlQuery query(dbReadGenre);
-            query.setForwardOnly(true);
+                QSqlDatabase dbReadGenre = QSqlDatabase::cloneDatabase(u"libdb"_s, u"readgenre"_s);
+                if (!dbReadGenre.open()) [[unlikely]]
+                {
+                    LogWarning << dbReadGenre.lastError().text();
+                    return;
+                }
+                QSqlQuery query(dbReadGenre);
+                query.setForwardOnly(true);
 
-            //query.prepare(u"SELECT id_book, id_genre FROM book_genre WHERE id_lib=:id_lib;"_s);
-            //Не влияет на суммарное время загрузки
-            query.prepare(u"SELECT id_book, id_genre FROM book_genre INNER JOIN book ON book.id = book_genre.id_book WHERE book.id_lib = :id_lib"_s);
-            //                     0        1
-            query.bindValue(u":id_lib"_s, idLibrary);
-            if(!query.exec()) [[unlikely]]
-                LogWarning << query.lastError().text();
-            while (query.next()) {
-                uint idBook = query.value(0).toUInt();
-                ushort idGenre = query.value(1).toUInt();
-                if(!g::genres.contains(idGenre)) idGenre = 0;
-                if(lib.books.contains(idBook))
-                    lib.books.at(idBook).vIdGenres.push_back(idGenre);
-            }
-            for(auto &book :lib.books){
-                if(book.second.vIdGenres.empty())
-                    book.second.vIdGenres.push_back(0);
-            }
-            query.prepare(u"SELECT book_tag.id_book, book_tag.id_tag FROM book_tag INNER JOIN book ON book.id = book_tag.id_book WHERE book.id_lib = :id_lib"_s);
-            //                     0                 1
-            query.bindValue(u":id_lib"_s,idLibrary);
-            if(!query.exec()) [[unlikely]]
-                LogWarning << query.lastError().text();
-            while (query.next()) {
-                uint idBook = query.value(0).toUInt();
-                uint idTag = query.value(1).toUInt();
-                if(lib.books.contains(idBook))
-                    lib.books[idBook].idTags.insert( idTag );
-            }
-        }
-        QSqlDatabase::removeDatabase(u"readgenre"_s);
-    });
-
-    auto futureSeries = QtConcurrent::run([idLibrary, &lib]()
-    {
-        {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
-            QSqlDatabase dbReadSeries = QSqlDatabase::cloneDatabase(u"libdb"_s, u"readseries"_s);
-#else
-            QFileInfo fi(RelativeToAbsolutePath(g::options.sDatabasePath));
-            QString sDbFile = fi.canonicalFilePath();
-            QSqlDatabase dbReadSeries = QSqlDatabase::addDatabase(u"QSQLITE"_s, u"readseqries"_s);
-            dbReadSeries.setDatabaseName(sDbFile);
-#endif
-            if (!dbReadSeries.open()) [[unlikely]]
-            {
-                LogWarning << dbReadSeries.lastError().text();
-                return;
-            }
-            QSqlQuery query(dbReadSeries);
-            query.setForwardOnly(true);
-
-            query.prepare(u"SELECT id_book, id_sequence, num_in_sequence FROM book_sequence INNER JOIN book ON book.id=id_book WHERE book.id_lib = :id_lib;"_s);
-            //                     0        1            2
-            query.bindValue(u":id_lib"_s, idLibrary);
-            if(!query.exec()) [[unlikely]]
-                LogWarning << query.lastError().text();
-            while (query.next()) {
-                uint idBook = query.value(0).toUInt();
-                uint idSeries = query.value(1).toUInt();
-                uint numInSeries = query.value(2).toUInt();
-                if(lib.books.contains(idBook) && lib.series.contains(idSeries)){
-                    lib.books.at(idBook).series[idSeries] = numInSeries;
+                //query.prepare(u"SELECT id_book, id_genre FROM book_genre WHERE id_lib=:id_lib;"_s);
+                //Не влияет на суммарное время загрузки
+                query.prepare(u"SELECT id_book, id_genre FROM book_genre INNER JOIN book ON book.id = book_genre.id_book WHERE book.id_lib = :id_lib"_s);
+                //                     0        1
+                query.bindValue(u":id_lib"_s, idLibrary);
+                if(!query.exec()) [[unlikely]]
+                    LogWarning << query.lastError().text();
+                while (query.next()) {
+                    uint idBook = query.value(0).toUInt();
+                    ushort idGenre = query.value(1).toUInt();
+                    if(!g::genres.contains(idGenre)) idGenre = 0;
+                    if(lib.books.contains(idBook))
+                        lib.books.at(idBook).vIdGenres.push_back(idGenre);
+                }
+                for(auto &book :lib.books){
+                    if(book.second.vIdGenres.empty())
+                        book.second.vIdGenres.push_back(0);
+                }
+                query.prepare(u"SELECT book_tag.id_book, book_tag.id_tag FROM book_tag INNER JOIN book ON book.id = book_tag.id_book WHERE book.id_lib = :id_lib"_s);
+                //                     0                 1
+                query.bindValue(u":id_lib"_s,idLibrary);
+                if(!query.exec()) [[unlikely]]
+                    LogWarning << query.lastError().text();
+                while (query.next()) {
+                    uint idBook = query.value(0).toUInt();
+                    uint idTag = query.value(1).toUInt();
+                    if(lib.books.contains(idBook))
+                        lib.books[idBook].idTags.insert( idTag );
                 }
             }
-        }
-        QSqlDatabase::removeDatabase(u"readseries"_s);
-    });
+            QSqlDatabase::removeDatabase(u"readgenre"_s);
+        });
 
-    lib.authorBooksLink.clear();
-    query.prepare(u"SELECT id_book, id_author FROM book_author WHERE id_lib=:id_lib;"_s);
-    //                     0        1
-    //Выполняется дольше чем предыдущий вариант
-    //query.prepare(u"SELECT id_book, id_author FROM book_author INNER JOIN book ON book.id=id_book WHERE book.id_lib = :id_lib;"_s);
-    query.bindValue(u":id_lib"_s, idLibrary);
-    if(!query.exec()) [[unlikely]]
-        LogWarning << query.lastError().text();
-    while (query.next()) {
-        uint idBook = query.value(0).toUInt();
-        uint idAuthor = query.value(1).toUInt();
-        if(lib.books.contains(idBook) && lib.authors.contains(idAuthor)) [[likely]]{
-            lib.authorBooksLink.insert({idAuthor, idBook});
-            lib.books[idBook].vIdAuthors.push_back(idAuthor);
+        auto futureSeries = QtConcurrent::run([idLibrary, &lib]()
+        {
+            {
+                QSqlDatabase dbReadSeries = QSqlDatabase::cloneDatabase(u"libdb"_s, u"readseries"_s);
+                if (!dbReadSeries.open()) [[unlikely]]
+                {
+                    LogWarning << dbReadSeries.lastError().text();
+                    return;
+                }
+                QSqlQuery query(dbReadSeries);
+                query.setForwardOnly(true);
+
+                query.prepare(u"SELECT id_book, id_sequence, num_in_sequence FROM book_sequence INNER JOIN book ON book.id=id_book WHERE book.id_lib = :id_lib;"_s);
+                //                     0        1            2
+                query.bindValue(u":id_lib"_s, idLibrary);
+                if(!query.exec()) [[unlikely]]
+                    LogWarning << query.lastError().text();
+                while (query.next()) {
+                    uint idBook = query.value(0).toUInt();
+                    uint idSeries = query.value(1).toUInt();
+                    uint numInSeries = query.value(2).toUInt();
+                    if(lib.books.contains(idBook) && lib.series.contains(idSeries)){
+                        lib.books.at(idBook).series[idSeries] = numInSeries;
+                    }
+                }
+            }
+            QSqlDatabase::removeDatabase(u"readseries"_s);
+        });
+
+        lib.authorBooksLink.clear();
+        query.prepare(u"SELECT id_book, id_author FROM book_author WHERE id_lib=:id_lib;"_s);
+        //                     0        1
+        //Выполняется дольше чем предыдущий вариант
+        //query.prepare(u"SELECT id_book, id_author FROM book_author INNER JOIN book ON book.id=id_book WHERE book.id_lib = :id_lib;"_s);
+        query.bindValue(u":id_lib"_s, idLibrary);
+        if(!query.exec()) [[unlikely]]
+            LogWarning << query.lastError().text();
+        while (query.next()) {
+            uint idBook = query.value(0).toUInt();
+            uint idAuthor = query.value(1).toUInt();
+            if(lib.books.contains(idBook) && lib.authors.contains(idAuthor)) [[likely]]{
+                lib.authorBooksLink.insert({idAuthor, idBook});
+                lib.books[idBook].vIdAuthors.push_back(idAuthor);
+            }
         }
-    }
-    for(auto &[idBook, book] :lib.books){
-        if(book.vIdAuthors.empty()) [[unlikely]]{
-            book.vIdAuthors.push_back(0);
-            lib.authorBooksLink.insert({0, idBook});
+        for(auto &[idBook, book] :lib.books){
+            if(book.vIdAuthors.empty()) [[unlikely]]{
+                book.vIdAuthors.push_back(0);
+                lib.authorBooksLink.insert({0, idBook});
+            }
         }
+
+        future.waitForFinished();
+        futureSeries.waitForFinished();
+        lib.bLoaded = true;
     }
-    future.waitForFinished();
-    futureSeries.waitForFinished();
-    lib.bLoaded = true;
+    QSqlDatabase::removeDatabase(u"loaddb"_s);
 
     if(g::bVerbose){
         timeEnd = QDateTime::currentMSecsSinceEpoch();
@@ -660,11 +642,15 @@ void SLib::sortLanguages()
             sLanguage1 = g::languges.at(i1);
         else
             sLanguage1 = i1;
+        if(sLanguage1.isEmpty())
+            return false;
         QString sLanguage2;
         if(g::languges.contains(i2))
             sLanguage2 = g::languges.at(i2);
         else
             sLanguage2 = i2;
+        if(sLanguage2.isEmpty())
+            return true;
 
         return localeStringCompare(sLanguage1, sLanguage2);
     });

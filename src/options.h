@@ -122,9 +122,11 @@ struct Options
 
     QString sSidebarFontFamaly;
     QString sBooksListFontFamaly;
+    QString sBookInfoFontFamaly;
     QString sAnnotationFontFamaly;
     quint8 nSidebarFontSize;
     quint8 nBooksListFontSize;
+    quint8 nBookInfoFontSize;
     quint8 nAnnotationFontSize;
     bool bUseSytemFonts;
 

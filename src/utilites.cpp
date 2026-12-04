@@ -240,45 +240,46 @@ bool openDB(const QString &sName)
     return true;
 }
 
-QString Transliteration(QString str)
+QString Transliteration(QStringView str)
 {
     str = str.trimmed();
+    if (str.isEmpty())
+        return u"file"_s;
+
+    constexpr std::u16string_view validChars = u"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 1234567890-_,.()[]{}<>!@#$%^&+=\\/";
+    constexpr std::u16string_view rus   = u"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯабвгдеёжзийклмнопрстуфхцчшщыэюя";
+
+    constexpr std::array<std::u16string_view, 62> lat = {
+        u"A", u"B", u"V", u"G", u"D", u"E", u"Jo", u"Zh", u"Z", u"I", u"J", u"K", u"L", u"M", u"N", u"O",
+        u"P", u"R", u"S", u"T", u"U", u"F", u"H", u"C", u"Ch", u"Sh", u"Sh", u"I", u"E", u"Ju", u"Ja",
+        u"a", u"b", u"v", u"g", u"d", u"e", u"jo", u"zh", u"z", u"i", u"j", u"k", u"l", u"m", u"n", u"o",
+        u"p", u"r", u"s", u"t", u"u", u"f", u"h", u"c", u"ch", u"sh", u"sh", u"i", u"e", u"ju", u"ja"
+    };
+
     QString fn;
-    int i, rU, rL;
-    QString validChars = QStringLiteral("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890-_,.()[]{}<>!@#$%^&+=\\/");
-    QString rusUpper = QStringLiteral("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ");
-    QString rusLower = QStringLiteral("абвгдеёжзийклмнопрстуфхцчшщыэюя");
-    QStringList latUpper, latLower;
-    latUpper <<QStringLiteral("A")<<QStringLiteral("B")<<QStringLiteral("V")<<QStringLiteral("G")<<QStringLiteral("D")<<QStringLiteral("E")<<QStringLiteral("Jo")<<QStringLiteral("Zh")<<
-        QStringLiteral("Z")<<QStringLiteral("I")<<QStringLiteral("J")<<QStringLiteral("K")<<QStringLiteral("L")<<QStringLiteral("M")<<QStringLiteral("N")<<QStringLiteral("O")<<
-        QStringLiteral("P")<<QStringLiteral("R")<<QStringLiteral("S")<<QStringLiteral("T")<<QStringLiteral("U")<<QStringLiteral("F")<<QStringLiteral("H")<<QStringLiteral("C")<<
-        QStringLiteral("Ch")<<QStringLiteral("Sh")<<QStringLiteral("Sh")<<QStringLiteral("I")<<QStringLiteral("E")<<QStringLiteral("Ju")<<QStringLiteral("Ja");
-    latLower <<QStringLiteral("a")<<QStringLiteral("b")<<QStringLiteral("v")<<QStringLiteral("g")<<QStringLiteral("d")<<QStringLiteral("e")<<QStringLiteral("jo")<<QStringLiteral("zh")<<
-        QStringLiteral("z")<<QStringLiteral("i")<<QStringLiteral("j")<<QStringLiteral("k")<<QStringLiteral("l")<<QStringLiteral("m")<<QStringLiteral("n")<<QStringLiteral("o")<<
-        QStringLiteral("p")<<QStringLiteral("r")<<QStringLiteral("s")<<QStringLiteral("t")<<QStringLiteral("u")<<QStringLiteral("f")<<QStringLiteral("h")<<QStringLiteral("c")<<
-        QStringLiteral("ch")<<QStringLiteral("sh")<<QStringLiteral("sh")<<QStringLiteral("i")<<QStringLiteral("e")<<QStringLiteral("ju")<<QStringLiteral("ja");
-    for (i=0; i < str.size(); ++i){
-        if ( validChars.contains(str[i]) ){
-            fn = fn + str[i];
-        }else if (str[i] == ' '){  //replace spaces
-            fn = fn + QStringLiteral(" ");
-        }else if (str[i] == '?'){  //replace ?
-            fn = fn + QStringLiteral(".");
-        }else if (str[i] == '*'){  //replace *
-            fn = fn + QStringLiteral(".");
-        }else if (str[i] == '~'){  //replace ~
-            fn = fn + QStringLiteral(".");
-        }else{
-            rU = rusUpper.indexOf(str[i]);
-            rL = rusLower.indexOf(str[i]);
-            if (rU >= 0)
-                fn = fn + latUpper[rU];
-            else if (rL >= 0)
-                fn = fn + latLower[rL];
+    fn.reserve(str.size() * 2);
+
+    for (QChar ch : str) {
+        const char16_t u = ch.unicode();
+
+        if (validChars.find(u) != std::u16string_view::npos) {
+            fn.append(ch);
+        } else if (u == u'?' || u == u'*' || u == u'~') {
+            fn.append(u'.');
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        } else if (const auto posU = rus.find(u); posU != std::u16string_view::npos) {
+            fn.append(QStringView(lat[posU]));
         }
+#else //QT_VERSION
+        } else if (const auto posU = rus.find(u); posU != std::u16string_view::npos) {
+            fn.append(QStringView(lat[posU].data(), static_cast<qsizetype>(lat[posU].size())));
+        }
+#endif //QT_VERSION
     }
-    if (fn.isEmpty() )
-        fn = QStringLiteral("file");
+
+    if (fn.isEmpty())
+        return u"file"_s;
+
     return fn;
 }
 

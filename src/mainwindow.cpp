@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <ranges>
-#include <QtSql>
+#include <QtSql/qsqlerror.h>
 #include <QSplashScreen>
 #include <QButtonGroup>
 #include <QMessageBox>
@@ -11,7 +11,6 @@
 #include <QTextBrowser>
 #include <QCloseEvent>
 #include <QWidgetAction>
-#include <QtConcurrent>
 #include <QActionGroup>
 
 #include "librariesdlg.h"
@@ -29,30 +28,6 @@
 
 using namespace std::chrono_literals;
 namespace views = std::ranges::views;
-
-#if QT_VERSION < QT_VERSION_CHECK(5, 10, 0)
-QString sizeToString(uint size)
-{
-    QStringList mem;
-    mem <<QCoreApplication::translate("MainWindow","B")<<QCoreApplication::translate("MainWindow","kB")<<QCoreApplication::translate("MainWindow","MB")<<QCoreApplication::translate("MainWindow","GB")<<QCoreApplication::translate("MainWindow","TB")<<QCoreApplication::translate("MainWindow","PB");
-    uint rest=0;
-    int mem_i=0;
-
-    while(size>1024)
-    {
-        mem_i++;
-        if(mem_i==mem.count())
-        {
-            mem_i--;
-            break;
-        }
-        rest=size%1024;
-        size=size/1024;
-     }
-    double size_d = (float)size + (float)rest / 1024.0;
-    return QString("%L1 %2").arg(size_d,0,'f',mem_i>0?1:0).arg(mem[mem_i]);
-}
-#endif
 
 void addShortcutToToolTip(QToolButton *btn, const QString &sShortCut)
 {
@@ -116,9 +91,9 @@ MainWindow::MainWindow(QWidget *parent) :
         font.setFamily(g::options.sBooksListFontFamaly);
         font.setPointSize(g::options.nBooksListFontSize);
         onUpdateListFont(font);
-        font.setFamily(g::options.sAnnotationFontFamaly);
-        font.setPointSize(g::options.nAnnotationFontSize);
-        onUpdateAnnotationFont(font);
+        font.setFamily(g::options.sBookInfoFontFamaly);
+        font.setPointSize(g::options.nBookInfoFontSize);
+        onUpdateBookInfoFont(font);
     }
 
     ui->tabWidget->setCurrentIndex(0);
@@ -243,10 +218,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
     connect(ui->searchAuthor, &QLineEdit::textChanged, this, &MainWindow::onSerachAuthorsChanded);
     connect(ui->searchSeries, &QLineEdit::textChanged, this, &MainWindow::onSerachSeriesChanded);
-    connect(ui->actionAddLibrary, &QAction::triggered, this, &MainWindow::ManageLibrary);
+    connect(ui->actionAddLibrary, &QAction::triggered, this, &MainWindow::onManageLibrary);
     connect(ui->actionStatistics, &QAction::triggered, this, &MainWindow::onStatistics);
     connect(ui->actionAddBooks, &QAction::triggered, this, &MainWindow::onAddBooks);
-    connect(ui->btnLibrary, &QAbstractButton::clicked, this, &MainWindow::ManageLibrary);
+    connect(ui->btnLibrary, &QAbstractButton::clicked, this, &MainWindow::onManageLibrary);
     connect(ui->btnOpenBook, &QAbstractButton::clicked, this, &MainWindow::onDblClickBook);
     connect(ui->btnOption, &QAbstractButton::clicked, this, &MainWindow::Settings);
     connect(ui->actionPreference, &QAction::triggered, this, &MainWindow::Settings);
@@ -499,7 +474,7 @@ MainWindow::~MainWindow()
         delete pHelpDlg;
 
     if(g::options.bStorePosition)
-        SaveLibPosition();
+        saveLibPosition();
     delete ui;
 }
 
@@ -541,7 +516,7 @@ void MainWindow::ChangingLanguage()
 
 void MainWindow::FillAlphabet(const QString &sAlphabetName)
 {
-    QFile file(QStringLiteral(":/language/abc_%1.txt").arg(sAlphabetName));
+    QFile file(u":/language/abc_%1.txt"_s.arg(sAlphabetName));
     QString sAlphabet;
     if(!file.fileName().isEmpty() && file.open(QFile::ReadOnly))
     {
@@ -560,7 +535,7 @@ void MainWindow::FillAlphabet(const QString &sAlphabetName)
             btn->setText(sAlphabet.at(i));
             btn->setMaximumSize(QSize(22, 22));
             btn->setMinimumSize(QSize(22, 22));
-            btn->setFont(QFont(QStringLiteral("Noto Sans"), 10));
+            btn->setFont(QFont(u"Noto Sans"_s, 10));
             btn->setCheckable(true);
             btn->setAutoExclusive(true);
             btn->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
@@ -715,9 +690,10 @@ void MainWindow::setTagAuthor(uint idTag, uint idAuthor, bool bSet)
 
         for(auto& [id, lib] :g::libs){
             if(id != g::idCurrentLib && lib.bLoaded){
-                auto it = std::ranges::find_if(lib.authors, [&author](auto &&iAuthor)
+                QString sAuthorName = author.getName();
+                auto it = std::ranges::find_if(lib.authors, [&sAuthorName](auto &&iAuthor)
                 {
-                    return  iAuthor.second.getName() == author.getName();
+                    return  iAuthor.second.getName() == sAuthorName;
                 });
                 if(it != lib.authors.end())
                     it->second.idTags.erase(idTag);
@@ -828,19 +804,19 @@ void MainWindow::onTagFilterChanged(int index)
     }
 }
 
-void MainWindow::SaveLibPosition()
+void MainWindow::saveLibPosition()
 {
     auto settings = GetSettings();
     switch (ui->tabWidget->currentIndex()) {
     case TabAuthors:
-        settings->setValue(QStringLiteral("filter_set"), ui->searchAuthor->text());
+        settings->setValue(u"filter_set"_s, ui->searchAuthor->text());
         break;
     case TabSeries:
-        settings->setValue(QStringLiteral("filter_set"), ui->searchSeries->text());
+        settings->setValue(u"filter_set"_s, ui->searchSeries->text());
         break;
     }
-    settings->setValue(QStringLiteral("current_tab"), ui->tabWidget->currentIndex());
-    settings->setValue(QStringLiteral("current_book_id"), idCurrentBook_);
+    settings->setValue(u"current_tab"_s, ui->tabWidget->currentIndex());
+    settings->setValue(u"current_book_id"_s, idCurrentBook_);
 }
 
 
@@ -880,13 +856,14 @@ void MainWindow::Settings()
     connect(pDlg, &SettingsDlg::ChangingTrayIcon, this, &MainWindow::changingTrayIcon);
     connect(pDlg, &SettingsDlg::ChangeSidebarFont, this, &MainWindow::onUpdateSidebarFont);
     connect(pDlg, &SettingsDlg::ChangeListFont, this, &MainWindow::onUpdateListFont);
+    connect(pDlg, &SettingsDlg::ChangeBookInfoFont, this, &MainWindow::onUpdateBookInfoFont);
     connect(pDlg, &SettingsDlg::ChangeAnnotationFont, this, &MainWindow::onUpdateAnnotationFont);
 
     if(pDlg->exec() == QDialog::Accepted){
         if(g::options.bShowDeleted != pDlg->options_.bShowDeleted || g::options.bUseTag != pDlg->options_.bUseTag)
         {
             UpdateTags();
-            SaveLibPosition();
+            saveLibPosition();
             FillAuthors();
             FillGenres();
             FillListBooks();
@@ -1075,7 +1052,7 @@ void MainWindow::onDblClickBook()
         QProcess::startDetached("open",QStringList()<<options.applications.value(fi.suffix().toLower())<<"--args"<<file.fileName())&&
                 QFileInfo(g::options.applications.value(sExt)).exists()
 #else
-        QProcess::startDetached(g::options.applications.at(book.sFormat), QStringList() << sFileName)
+        QProcess::startDetached(g::options.applications.at(book.sFormat), {sFileName})
 #endif
         )
             return;
@@ -1178,100 +1155,86 @@ void MainWindow::onStartSearch()
     int nMaxCount = ui->maxBooks->value();
     ushort idGenre = ui->s_genre->currentData().toUInt();
     bool bTopGenre = idGenre<100;
-    int idLanguage = ui->findLanguage->currentData().toInt();
+    int idLanguage = ui->language->currentData().toInt();
     uint nMinimalRating = ui->comboMinimalRating->currentData().toUInt();
 
     SLib& lib = g::libs[g::idCurrentLib];
     vFoundBooks_.clear();
     int nCount = 0;
     std::vector<uint> vPosFound;
-    for(const auto &[idBook, book] :lib.books){
+    const QStringList listAuthor1 = sAuthor.split(' ', Qt::SkipEmptyParts);
+
+    auto matchBook = [&](const auto& pair) -> bool {
+        const auto& [idBook, book] = pair;
         if(!g::options.bShowDeleted && book.bDeleted)
-            continue;
+            return false;
 
         if(idLanguage != -1 && book.idLanguage != idLanguage)
-            continue;
+            return false;
 
         if(book.nStars < nMinimalRating)
-            continue;
+            return false;
 
-        bool bMatchAuthor = false;
-        if(!sAuthor.isEmpty()){
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
-            const QStringList listAuthor1 = sAuthor.split(' ', Qt::SkipEmptyParts);
-#else
-            const QStringList listAuthor1 = sAuthor.split(' ');
-#endif
-            for(auto idAuthor :book.vIdAuthors){
-                vPosFound.clear();
-                const QStringList listAuthor2 = lib.authors[idAuthor].getName().split(' ');
-                bool bMatch = true;
-                for(const auto &sAuthor1 : listAuthor1){
-                    uint i2 = 0;
-                    while(i2 < listAuthor2.size()){
-                        if(sAuthor1.compare(listAuthor2.at(i2), Qt::CaseInsensitive) == 0){
-                            if(!contains(vPosFound, i2)){
-                                vPosFound.push_back(i2);
-                                break;
-                            }
-                        }
-                        ++i2;
-                    }
-                    if(i2 == listAuthor2.size()){
-                        bMatch = false;
-                        break;
-                    }
-                }
-                if(bMatch){
-                    bMatchAuthor = true;
-                    break;
-                }
-            }
-        }else
-            bMatchAuthor = true;        
-        if(!bMatchAuthor)
-            continue;
+        if (book.date < dateFrom || book.date > dateTo)
+            return false;
 
-        bool bMatchFile;
-        if(sFile.isEmpty())
-            bMatchFile = true;
-        else{
+        if (!sName.isEmpty() && !book.sName.contains(sName, Qt::CaseInsensitive))
+            return false;
+
+        if(!sFile.isEmpty()){
             QString sBookFileName = book.sFile % u"."_s % book.sFormat;
-            bMatchFile = sBookFileName.contains(sFile, Qt::CaseInsensitive);
+            if (!sBookFileName.contains(sFile, Qt::CaseInsensitive))
+                return false;
         }
-        if(!bMatchFile)
-            continue;
 
-        if(book.date < dateFrom || book.date > dateTo)
-            continue;
+        const bool bGenre = (idGenre == 0) || std::ranges::any_of(book.vIdGenres, [&](auto id) {
+                                return id == idGenre || (bTopGenre && g::genres.at(id).idParrentGenre == idGenre);
+                            });
+        if (!bGenre)
+            return false;
 
-        if(!sName.isEmpty() &&  !book.sName.contains(sName, Qt::CaseInsensitive))
-            continue;
+        const bool bSeries = sSeries.isEmpty() || std::ranges::any_of(book.series | std::views::keys, [&](auto idSeries) {
+                                 return lib.series.at(idSeries).sName.contains(sSeries, Qt::CaseInsensitive);
+                             });
+        if (!bSeries)
+            return false;
 
-        bool bSeries = sSeries.isEmpty();
-        bSeries |=  std::ranges::any_of(book.series | std::views::keys, [&lib, &sSeries](auto idSeries)
-                    { return lib.series.at(idSeries).sName.contains(sSeries, Qt::CaseInsensitive); });
+        return listAuthor1.isEmpty() ||
+                std::ranges::any_of(book.vIdAuthors, [&](auto idAuthor) {
+                   vPosFound.clear();
+                   const QStringList listAuthor2 = lib.authors.at(idAuthor).getName().split(u' ', Qt::SkipEmptyParts);
 
-        if(!bSeries)
-            continue;
+                   return std::ranges::all_of(listAuthor1, [&](const QString& sAuthor1) {
+#if __cplusplus >= 202302L
+                       for (const auto& [i ,  sAuthor2] : std::views::enumerate(listAuthor2)) {
+#else
+                       for (uint i = 0; const auto& sAuthor2 : listAuthor2) {
+#endif
+                           if (sAuthor1.compare(sAuthor2, Qt::CaseInsensitive) == 0 && !contains(vPosFound, static_cast<uint>(i)))
+                           {
+                               vPosFound.push_back(i);
+                               return true;
+                           }
+#if __cplusplus < 202302L
+                           ++i;
+#endif
+                       }
 
-        if(idGenre == 0){
-            nCount++;
-            vFoundBooks_.push_back(idBook);
-        }else{
-            for(auto id: book.vIdGenres) {
-                if((bTopGenre && g::genres.at(id).idParrentGenre == idGenre) || id == idGenre){
-                    nCount++;
-                    vFoundBooks_.push_back(idBook);
-                    break;
-                }
-            }
-        }
-        if(nCount == nMaxCount) [[unlikely]]
-            break;
-    }
+                       return false;
+                   });
+                });
+    };
+
+    auto foundView = lib.books
+                     | std::views::filter(matchBook)
+                     | std::views::take(nMaxCount)
+                     | std::views::keys;
+
+    // vFoundBooks_.reserve(std::min<size_t>(lib.books.size(), nMaxCount));
+    std::ranges::copy(foundView, std::back_inserter(vFoundBooks_));
+
     QLocale locale;
-    ui->find_books->setText(locale.toString(nCount));
+    ui->find_books->setText(locale.toString(vFoundBooks_.size()));
     FillListBooks(vFoundBooks_ ,{} , 0);
     if(g::options.bStorePosition){
         auto settings = GetSettings();
@@ -1279,14 +1242,8 @@ void MainWindow::onStartSearch()
         settings->setValue(u"search.author"_s, sAuthor);
         settings->setValue(u"search.series"_s, sSeries);
         settings->setValue(u"search.id.genre"_s, idGenre);
-
-        QString sLanguage = idLanguage>=0 ?lib.vLanguages[idLanguage] :u""_s;
-        settings->setValue(u"search.language"_s, sLanguage);
         settings->setValue(u"search.min.rating"_s, nMinimalRating);
-
         settings->setValue(u"search.file"_s, sFile);
-        // settings->setValue(u"search.date.from"_s, dateFrom);
-        // settings->setValue(u"search.date.to"_s, dateTo);
         settings->setValue(u"search.max.books"_s, nMaxCount);
     }
 
@@ -1309,28 +1266,43 @@ void MainWindow::onClearSearch()
         settings->remove(u"search.author"_s);
         settings->remove(u"search.series"_s);
         settings->remove(u"search.id.genre"_s);
-        settings->remove(u"search.language"_s);
         settings->remove(u"search.min.rating"_s);
         settings->remove(u"search.file"_s);
         settings->remove(u"search.max.books"_s);
     }
 }
 
-void MainWindow::SelectLibrary()
+void MainWindow::selectLibrary(uint idOldLib, uint idCurrentLib)
 {
-    QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-    QApplication::processEvents();
+    saveLibPosition();
+    g::idCurrentLib = idCurrentLib;
+    QFuture<void> cleanupFuture;
+    QFuture<void> loadFuture;
 
-    QAction* action = qobject_cast<QAction*>(sender());
-    SaveLibPosition();
-    uint idOldLib = g::idCurrentLib;
-    g::idCurrentLib = action->data().toUInt();
+    if(!g::libs[g::idCurrentLib].bLoaded){
+        QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
+        loadFuture = QtConcurrent::run([this]() { loadLibrary(g::idCurrentLib); });
+        ui->AuthorList->setEnabled(false);
+        ui->Books->setEnabled(false);
+        ui->SeriaList->setEnabled(false);
+        ui->GenreList->setEnabled(false);
+        ui->do_search->setEnabled(false);
+        ui->TagFilter->setEnabled(false);
+        ui->language->setEnabled(false);
+        ui->actionLibraries->setEnabled(false);
+        ui->btnLibrary->setEnabled(false);
+        ui->abc->setEnabled(false);
+        ui->btnOpenBook->setEnabled(false);
+        ui->btnOption->setEnabled(false);
+        ui->find_books->clear();
+        ui->Review->clear();
+        vFoundBooks_.clear();
+    }
+
     if(g::idCurrentLib != idOldLib){
         auto &oldLib = g::libs[idOldLib];
-        QFuture<void> future;
         if(oldLib.timeHttp + 24h < std::chrono::system_clock::now()){
-            future = QtConcurrent::run([&oldLib]()
-            {
+            cleanupFuture = QtConcurrent::run([&oldLib](){
                 oldLib.bLoaded = false;
                 oldLib.books.clear();
                 oldLib.authors.clear();
@@ -1339,35 +1311,56 @@ void MainWindow::SelectLibrary()
                 oldLib.vLanguages.clear();
             });
         }
-
         auto settings = GetSettings();
         settings->setValue(u"LibID"_s, g::idCurrentLib);
-
-        if(!g::libs[g::idCurrentLib].bLoaded)
-            loadLibrary(g::idCurrentLib);
-        fillLanguages();
-        FillAuthors();
-        fillSeries();
-        FillGenres();
-        switch(ui->tabWidget->currentIndex()){
-        case TabAuthors:
-            onSerachAuthorsChanded(ui->searchAuthor->text());
-            break;
-        case TabSeries:
-            onSerachSeriesChanded(ui->searchSeries->text());
-            break;
-        case TabGenres:
-            SelectGenre();
-            break;
-        case TabSearch:
-            ui->Books->clear();
-        }
-        vFoundBooks_.clear();
-        ui->find_books->clear();
-        ui->date_from->setDate( g::libs[g::idCurrentLib].earliestDate_ );
-        updateTitle();
-        future.waitForFinished();
     }
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    QtFuture::whenAll(cleanupFuture, loadFuture).then(this, [this](auto &&) {
+        libraryLoaded();
+    });
+#else //QT_VERSION
+    cleanupFuture.waitForFinished();
+    loadFuture.waitForFinished();
+    libraryLoaded();
+#endif //QT_VERSION
+}
+
+void MainWindow::libraryLoaded()
+{
+    fillLanguages();
+    FillAuthors();
+    fillSeries();
+    FillGenres();
+    switch(ui->tabWidget->currentIndex()){
+    case TabAuthors:
+        onSerachAuthorsChanded(ui->searchAuthor->text());
+        SelectAuthor();
+        break;
+    case TabSeries:
+        onSerachSeriesChanded(ui->searchSeries->text());
+        selectSeries();
+        break;
+    case TabGenres:
+        SelectGenre();
+        break;
+    case TabSearch:
+        ui->Books->clear();
+    }
+    ui->date_from->setDate( g::libs[g::idCurrentLib].earliestDate_ );
+    updateTitle();
+    ui->Books->setEnabled(true);
+    ui->AuthorList->setEnabled(true);
+    ui->SeriaList->setEnabled(true);
+    ui->GenreList->setEnabled(true);
+    ui->do_search->setEnabled(true);
+    ui->TagFilter->setEnabled(true);
+    ui->language->setEnabled(true);
+    ui->actionLibraries->setEnabled(g::libs.size()>0);
+    ui->btnLibrary->setEnabled(g::libs.size()>0);
+    ui->abc->setEnabled(true);
+    ui->btnOpenBook->setEnabled(true);
+    ui->btnOption->setEnabled(true);
 
     QApplication::restoreOverrideCursor();
 }
@@ -1482,13 +1475,15 @@ void MainWindow::onSelectBook()
     if(!g::options.bGuiAsyncInfo){
         SLib& lib = g::libs[g::idCurrentLib];
         SBook &book = lib.books[idBook];
-        BookFile bookFile(g::idCurrentLib, idBook);
-        bookFile.open();
+        std::shared_ptr<BookFile> bookFile = std::make_shared<BookFile>(g::idCurrentLib, idBook);
+        bookFile->open();
         if(book.sAnnotation.isEmpty())
-            book.sAnnotation = bookFile.annotation();
-        fillReview(bookFile);
-        QImage cover = bookFile.cover();
+            book.sAnnotation = bookFile->annotation();
+        fillReview(*bookFile);
+        QImage cover = bookFile->cover();
         pCover->setImage(cover);
+        g::activeBooks.clear();
+        g::activeBooks[idBook] = bookFile;
     }
 #if QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)
     else{
@@ -1584,7 +1579,7 @@ uint MainWindow::idSelectedBook()
     return item->data(0, Qt::UserRole).toUInt();
 }
 
-void MainWindow::fillReview(const BookFile &bookFile)
+void MainWindow::fillReview(const BookFile &bookFile, const QString &sAnnotationFontFamaly, quint8 nAnnotationFontSize)
 {
     SLib& lib = g::libs[g::idCurrentLib];
     SBook &book = lib.books[idCurrentBook_];
@@ -1617,26 +1612,25 @@ void MainWindow::fillReview(const BookFile &bookFile)
     }
     QFile file_html(u":/preview.html"_s);
     if(!file_html.open(QIODevice::ReadOnly)){
-        LogWarning << "Error open: " << u":/preview.html"_s;
+        LogWarning << "Error open: preview.html";
         return;
     }
     QString content(file_html.readAll());
     auto size = bookFile.fileSize();
     auto dataFile = bookFile.birthTime();
 
+    QString sAnnotation = u"<div style=\"font-family: '"_s % sAnnotationFontFamaly % u"'; font-size: "_s % QString::number(nAnnotationFontSize) % u"pt;\">"_s
+                          % book.sAnnotation % u"</div>"_s;
+
     QLocale locale;
     QColor colorBInfo = palette().color(QPalette::AlternateBase);
-    content.replace(u"#annotation#"_s, book.sAnnotation).
+    content.replace(u"#annotation#"_s, sAnnotation).
         replace(u"#title#"_s, book.sName).
         replace(u"#author#"_s, sAuthors).
         replace(u"#genre#"_s, sGenres).
         replace(u"#series#"_s, sSeries).
         replace(u"#file_path#"_s, bookFile.filePath()).
-#if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
         replace(u"#file_size#"_s, size>0 ?locale.formattedDataSize(size, 1, QLocale::DataSizeTraditionalFormat) : u""_s).
-#else
-        replace(QLatin1String("#file_size#"), size>0 ?sizeToString(size) : QLatin1String("")).
-#endif
         replace(u"#file_data#"_s, dataFile.isValid() ?u"<b>Дата создания:</b> "_s + dataFile.toString(u"dd.MM.yyyy hh:mm:ss"_s) :u""_s).
         replace(u"#file_name#"_s, book.sFile % u"."_s % book.sFormat).
         replace(u"#infobcolor"_s, colorBInfo.name());
@@ -1652,24 +1646,16 @@ void MainWindow::fillLanguages()
     SLib &currentLib = g::libs[g::idCurrentLib];
 
     ui->language->blockSignals(true);
-    ui->findLanguage->blockSignals(true);
     ui->language->clear();
     ui->language->addItem(tr("All"), -1);
     ui->language->setCurrentIndex(0);
-    ui->findLanguage->clear();
-    ui->findLanguage->addItem(tr("All"), -1);
-    ui->findLanguage->setCurrentIndex(0);
 
     auto settings = GetSettings();
     QString sCurrentLanguage = settings->value(u"BookLanguage"_s, u"*"_s).toString();
-    QString sSearchLanguage;
-    if(g::options.bStorePosition)
-        sSearchLanguage = settings->value(u"search.language"_s).toString();
     if(currentLib.vSortedLanguages.empty())
         currentLib.sortLanguages();
 
     int iCurrentLang = 0;
-    int iSearchLang = 0;
     for(int iLang = 0; iLang<currentLib.vSortedLanguages.size(); iLang++){
         QString sAbbrLanguage = currentLib.vSortedLanguages[iLang];
         if(!sAbbrLanguage.isEmpty() && sAbbrLanguage != u"un"){
@@ -1683,15 +1669,11 @@ void MainWindow::fillLanguages()
             if(it != currentLib.vLanguages.end()){
                 int id = it - currentLib.vLanguages.begin();
                 ui->language->addItem(sLanguage, id);
-                ui->findLanguage->addItem(sLanguage, id);
 
                 if(sAbbrLanguage == sCurrentLanguage){
                     iCurrentLang = iLang + 1;
                     idCurrentLanguage_ = id;
                 }
-
-                if(sAbbrLanguage == sSearchLanguage)
-                    iSearchLang = iLang + 1;
             }
         }
     }
@@ -1700,10 +1682,8 @@ void MainWindow::fillLanguages()
         int iSeparator = std::ranges::count_if(g::options.vFavoriteLanguges, [&currentLib](auto sLang)
             { return contains(currentLib.vSortedLanguages, sLang); }) + 1;
         ui->language->insertSeparator(iSeparator);
-        ui->findLanguage->insertSeparator(iSeparator);
     }
     ui->language->setCurrentIndex(iCurrentLang);
-    ui->findLanguage->setCurrentIndex(iSearchLang);
 
 #ifdef USE_HTTSERVER
     if(pOpds_)
@@ -1711,64 +1691,18 @@ void MainWindow::fillLanguages()
 #endif
     settings->setValue(u"BookLanguage"_s, sCurrentLanguage);
     ui->language->blockSignals(false);
-    ui->findLanguage->blockSignals(false);
     QApplication::restoreOverrideCursor();
 }
 
-void MainWindow::ManageLibrary()
+void MainWindow::onManageLibrary()
 {
-    SaveLibPosition();
+    saveLibPosition();
     uint idOldLib = g::idCurrentLib;
     LibrariesDlg al(this);
     al.exec();
-    if(al.bLibChanged){
-        QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
-        QFuture<void> future;
-        if(g::idCurrentLib != idOldLib && g::libs.contains(idOldLib)){
-            auto &oldLib = g::libs[idOldLib];
-            if(oldLib.timeHttp + 24h < std::chrono::system_clock::now()){
-                future = QtConcurrent::run([&oldLib]()
-                {
-                    oldLib.bLoaded = false;
-                    oldLib.books.clear();
-                    oldLib.authors.clear();
-                    oldLib.series.clear();
-                    oldLib.authorBooksLink.clear();
-                    oldLib.vLanguages.clear();
-                });
-            }
-        }
-        loadLibrary(g::idCurrentLib);
-        ui->date_from->setDate( g::libs[g::idCurrentLib].earliestDate_ );
-        ui->find_books->clear();
-        vFoundBooks_.clear();
-
-        fillLanguages();
-        FillAuthors();
-        fillSeries();
-        FillGenres();
-        switch(ui->tabWidget->currentIndex()){
-        case TabAuthors:
-            onSerachAuthorsChanded(ui->searchAuthor->text());
-            SelectAuthor();
-            break;
-        case TabSeries:
-            onSerachSeriesChanded(ui->searchSeries->text());
-            selectSeries();
-            break;
-        case TabGenres:
-            SelectGenre();
-            break;
-        case TabSearch:
-            ui->Books->clear();
-        }
-        if(g::idCurrentLib != idOldLib)
-            future.waitForFinished();
-        QGuiApplication::restoreOverrideCursor();
-    }
-    updateTitle();
     FillLibrariesMenu();
+    if(al.bLibChanged)
+        selectLibrary(idOldLib, g::idCurrentLib);
 }
 
 /*
@@ -2177,7 +2111,10 @@ void MainWindow::FillLibrariesMenu()
             action->setCheckable(true);
             menu->insertAction(nullptr, action);
             pLibGroup_->addAction(action);
-            connect(action, &QAction::triggered, this, &MainWindow::SelectLibrary);
+            connect(action, &QAction::triggered, this, [this, action] (){
+                selectLibrary(g::idCurrentLib, action->data().toUInt());
+            });
+
             if(idLib == g::idCurrentLib)
                 action->setChecked(true);
         }
@@ -2289,8 +2226,13 @@ void MainWindow::fillSeries()
         }
     }
 
-    std::vector<uint> vIdSeries(mCounts.size());
+    std::vector<uint> vIdSeries;
+#if __cplusplus >= 202302L
+    vIdSeries = std::ranges::to<std::vector<uint>> (mCounts | std::views::keys);
+#else
+    vIdSeries.reserve(mCounts.size());
     std::ranges::copy(mCounts | std::views::keys, vIdSeries.begin());
+#endif
     sort(vIdSeries, [&series](uint id1, uint id2)
     {
         return localeStringCompare(series.at(id1).sName, series.at(id2).sName);
@@ -2715,7 +2657,7 @@ void MainWindow::UpdateExportMenu()
 void MainWindow::ExportAction()
 {
     int id = qobject_cast<QAction*>(sender())->data().toInt();
-    if(g::options.vExportOptions.at(id).sSendTo == QStringLiteral("device"))
+    if(g::options.vExportOptions.at(id).sSendTo == u"device"_s)
        SendToDevice(g::options.vExportOptions.at(id));
    else
        SendMail(g::options.vExportOptions.at(id));
@@ -2723,6 +2665,8 @@ void MainWindow::ExportAction()
 
 void MainWindow::onLanguageFilterChanged(int index)
 {
+    if(ui->language->count() == 0)
+        return;
     SLib &currentLib = g::libs[g::idCurrentLib];
     int iLang = ui->language->itemData(index).toInt();
     QString sLanguage;
@@ -2806,7 +2750,7 @@ void MainWindow::onListView()
         else
             FillListBooks(vFoundBooks_, vCheckedBooks, 0);
         auto settings = GetSettings();
-        settings->setValue(QStringLiteral("TreeView"), false);
+        settings->setValue(u"TreeView"_s, false);
         aHeadersTree_ = ui->Books->header()->saveState();
         ui->Books->header()->restoreState(aHeadersList_);
         ui->Books->header()->setSortIndicatorShown(true);
@@ -2849,7 +2793,6 @@ void MainWindow::onUpdateSidebarFont(const QFont &font)
     ui->s_seria->setFont(font);
     ui->date_from->setFont(font);
     ui->date_to->setFont(font);
-    ui->findLanguage->setFont(font);
     ui->comboMinimalRating->setFont(font);
     ui->maxBooks->setFont(font);
 
@@ -2881,27 +2824,37 @@ void MainWindow::onUpdateListFont(const QFont &font)
     }
 }
 
-void MainWindow::onUpdateAnnotationFont(const QFont &font)
+void MainWindow::onUpdateBookInfoFont(const QFont &font)
 {
     ui->Review->setFont(font);
 }
 
+void MainWindow::onUpdateAnnotationFont(const QFont &font)
+{
+    auto idBook = idSelectedBook();
+    if(g::activeBooks.contains(idBook)){
+        auto bookFile = g::activeBooks.at(idCurrentBook_);
+        fillReview(*bookFile, font.family(), font.pointSize());
+    }
+}
+
 void MainWindow::onSetRating(QTreeWidgetItem *item, uchar nRating)
 {
-    auto dbase = QSqlDatabase::database(QStringLiteral("libdb"), false);
+    auto dbase = QSqlDatabase::database(u"libdb"_s, false);
     if(!dbase.isOpen())
         return;
     uint idBook = item->data(0, Qt::UserRole).toUInt();
     QSqlQuery query(dbase);
-    query.prepare(QStringLiteral("UPDATE book SET star=:nRating WHERE id=:idBook;"));
-    query.bindValue(QStringLiteral(":nRating"), nRating);
-    query.bindValue(QStringLiteral(":idBook"), idBook);
+    query.prepare(u"UPDATE book SET star=:nRating WHERE id=:idBook;"_s);
+    query.bindValue(u":nRating"_s, nRating);
+    query.bindValue(u":idBook"_s, idBook);
     if(!query.exec())
         LogWarning << query.lastError().text();
     else{
         item->setData(5, Qt::UserRole, nRating);
         g::libs[g::idCurrentLib].books[idBook].nStars = nRating;
     }
+    //TODO: установить оценку во всех библиотеках
 }
 
 void MainWindow::onTabWidgetChanged(int index)
@@ -2916,7 +2869,6 @@ void MainWindow::onTabWidgetChanged(int index)
             checkLetter(sFilter.at(0).toUpper());
         }
         ui->frame_3->setEnabled(true);
-        ui->language->setEnabled(true);
         SelectAuthor();
     }
         break;
@@ -2929,18 +2881,15 @@ void MainWindow::onTabWidgetChanged(int index)
             checkLetter(sFilter.at(0).toUpper());
         }
         ui->frame_3->setEnabled(true);
-        ui->language->setEnabled(true);
         selectSeries();
     }
         break;
     case TabGenres: //Жанры
         ui->frame_3->setEnabled(false);
-        ui->language->setEnabled(true);
         SelectGenre();
         break;
     case TabSearch: //Поиск
         ui->frame_3->setEnabled(false);
-        ui->language->setEnabled(false);
         FillListBooks(vFoundBooks_ ,{} , 0);
         ExportBookListBtn(false);
         break;

@@ -1,4 +1,13 @@
-﻿set(CMAKE_CXX_STANDARD 20)
+﻿include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag("-std=c++23" COMPILER_SUPPORTS_CXX23)
+
+if(COMPILER_SUPPORTS_CXX23)
+    set(CMAKE_CXX_STANDARD 23)
+    message(STATUS "C++23 enabled")
+else()
+    set(CMAKE_CXX_STANDARD 20)
+    message(STATUS "C++20 enabled")
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 configure_file(config-freelib.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-freelib.h)

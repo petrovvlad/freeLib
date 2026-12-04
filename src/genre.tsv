@@ -65,7 +65,7 @@
 
 0	3	Наука, Образование
 3	300	История	sci_history
-3	301	Психология	sci_psychology,sci_psychology_popular
+3	301	Психология	sci_psychology,sci_psychology_popular,child_psychology
 3	302	Философия	sci_philosophy
 3	303	Технические науки	sci_tech,tech_all
 3	304	Политика	sci_politics
@@ -223,6 +223,7 @@
 11	0	Неотсортированное	other,other_all
 11	1113	Машинный перевод	computer_translation
 11	1114	Любительский перевод	fan_translation
+11	1115	Творчество нейросети	llm_art
 
 0	12	Юмор
 12	1201	Юмористическая проза	humor_prose
