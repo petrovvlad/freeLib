@@ -77,14 +77,14 @@ void BookFile::open()
             QByteArray ba = openArcInArc(sArchive, sFbdFile);
             if(!ba.isEmpty())
                 doc_.setContent(ba);
-            bOpen_ = !data_.isEmpty();
         }else{
             QArchive ar(sArchive);
-            ar.setCurrentFile(sFile);
-            timeBirth_ = ar.getMTime();
-            data_ = ar.readFile();
-            bOpen_ = true;
+            if(ar.setCurrentFile(sFile, Qt::CaseInsensitive)){
+                timeBirth_ = ar.getMTime();
+                data_ = ar.readFile();
+            }
         }
+        bOpen_ = !data_.isEmpty();
     }
     if(sFormat_ == u"fb2")
     {
@@ -791,7 +791,7 @@ QByteArray BookFile::openArcInArc(const QString &sArchive, const QString &sFileN
     // Для каждого вложенного архива читаем его содержимое и инициализируем QArchive из байтов
     for (int i = 1; i < sArcChain.count(); ++i) {
         const QString &innerArcName = sArcChain[i];
-        QByteArray innerData = archive.readFile(innerArcName); // читаем вложенный архив
+        QByteArray innerData = archive.readFile(innerArcName, Qt::CaseInsensitive); // читаем вложенный архив
         if (innerData.isEmpty()) {
             LogWarning << "Error open nested arc:" << innerArcName;
             return data;
@@ -801,7 +801,7 @@ QByteArray BookFile::openArcInArc(const QString &sArchive, const QString &sFileN
     }
 
     // Находим и читаем запрошенный файл в последнем (внешнем/вложенном) архиве
-    data = archive.readFile(sFileName);
+    data = archive.readFile(sFileName, Qt::CaseInsensitive);
     if (data.isEmpty()) {
         if(!sFileName.endsWith(u".fbd"))
             LogWarning << "Error open file:" << sFileName;
@@ -844,7 +844,7 @@ void BookFile::insertImagesInEpub()
     epubArc.setData(data_);
     if(data_.startsWith("7z\xBC\xAF\x27\x1C"_ba)){
 
-        QString sTmpDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + u"/freeLib/"_s;
+        QString sTmpDir = QDir::tempPath() + u"/freeLib/"_s;
         QString sTempEpub = sTmpDir % u"epub/"_s % sFile_ % u"/"_s;
         QDir().mkpath(sTempEpub);
         QString sTmpArchive = sTmpDir + sFile_;
@@ -897,8 +897,7 @@ void BookFile::insertImagesInEpub()
         QFile().remove(sMimeTypeFile);
         tmpArc.writeDir(sTempEpub);
         tmpArc.close();
-        QDir dir(sTempEpub);
-        dir.removeRecursively();
+        QDir(sTempEpub).removeRecursively();
 
         QFile file(sTmpArchive);
         if(file.open(QIODevice::ReadOnly)){
