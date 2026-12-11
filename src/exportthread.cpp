@@ -30,6 +30,9 @@
 #include "utilites.h"
 #include "bookfile.h"
 
+using enum BookFormat;
+using enum Converter;
+
 QString validateFileName(QString str)
 {
     if(!g::options.bExtendedSymbols)
@@ -139,42 +142,49 @@ bool ExportThread::convert(const std::vector<QBuffer *> &vOutBuff, uint idLib, c
     QDir book_dir;
     QFileInfo fi(file_name);
 
-    QString tmp_dir;
-    if(QStandardPaths::standardLocations(QStandardPaths::TempLocation).count() > 0)
-        tmp_dir = QStandardPaths::standardLocations(QStandardPaths::TempLocation).at(0);
-    book_dir.mkpath(tmp_dir + u"/freeLib"_s);
+    QString sTmpDir = QDir::tempPath();
+    book_dir.mkpath(sTmpDir + u"/freeLib"_s);
 
-    std::vector<QString> out_file;
+    std::vector<QString> sOutFiles;
     int i = 0;
     QFile file;
     for(const QBuffer* buf: vOutBuff)
     {
-        out_file.emplace_back(tmp_dir % u"/freeLib/book%1."_s.arg(QString::number(i)) % fi.suffix());
+        sOutFiles.emplace_back(sTmpDir % u"/freeLib/book%1."_s.arg(QString::number(i)) % fi.suffix());
         i++;
-        QFile::remove(out_file.back());
-        file.setFileName(out_file.back());
+        QFile::remove(sOutFiles.back());
+        file.setFileName(sOutFiles.back());
         if(file.open(QFile::WriteOnly)){
             file.write(buf->data());
             file.close();
         }else
             LogWarning << "Error open file:" << file.fileName();
     }
-    if(out_file.size() == 0) [[unlikely]]
+    if(sOutFiles.size() == 0) [[unlikely]]
         return false;
-    QString current_out_file = out_file.front();
-    if(
-        (pExportOptions_->format == mobi ||
-         pExportOptions_->format == epub ||
-         pExportOptions_->format == azw3 ||
-         pExportOptions_->format == mobi7 ||
-         pExportOptions_->format == pdf ) &&
-            (fi.suffix().toLower() == u"fb2" || fi.suffix().toLower() == u"epub"))
+    QString sCurrentOutFile = sOutFiles.front();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    if( pExportOptions_->converter & (freeLib|kindlegen))
+#else // QT_VERSION
+    if( Converters(pExportOptions_->converter) & (freeLib|kindlegen))
+#endif // QT_VERSION
+
     {
         fb2mobi conv(pExportOptions_, idLib);
-        current_out_file = conv.convert(out_file, idBook);
+        sCurrentOutFile = conv.convert(sOutFiles, idBook);
+    }
+    else if( pExportOptions_->converter == fbc)
+    {
+        QString sFormat = g::stringFormat.at(pExportOptions_->format);
+        QString sExt = g::stringExt.at(pExportOptions_->format);
+        QFileInfo fiSrc(sOutFiles.front());
+        sCurrentOutFile = fiSrc.path() % u"/"_s % fiSrc.completeBaseName() % u"."_s % sExt;
+        QStringList args = {u"convert"_s, u"--to"_s, sFormat, sOutFiles.front(), u"-o"_s, sCurrentOutFile};
+
+        QProcess::execute(u"fbc"_s, args);
     }
 
-    QString sBookFileName = fi.path() % u"/"_s % fi.completeBaseName() % u"."_s % QFileInfo(current_out_file).suffix();
+    QString sBookFileName = fi.path() % u"/"_s % fi.completeBaseName() % u"."_s % QFileInfo(sCurrentOutFile).suffix();
 
     if(send_type == ST_Mail)
     {
@@ -194,7 +204,7 @@ bool ExportThread::convert(const std::vector<QBuffer *> &vOutBuff, uint idLib, c
        msg.setSubject(caption.isEmpty() ?u"freeLib"_s :caption);
 
        QBuffer outbuff;
-       QString FileName = current_out_file;
+       QString FileName = sCurrentOutFile;
        if(FileName.isEmpty())
        {
            return false;
@@ -236,7 +246,7 @@ bool ExportThread::convert(const std::vector<QBuffer *> &vOutBuff, uint idLib, c
        if(!pExportOptions_->bPostprocessingCopy)
         {
 #ifdef USE_KIO
-           QUrl urlSrc = current_out_file;
+           QUrl urlSrc = sCurrentOutFile;
            if(urlSrc.scheme().isEmpty())
                urlSrc.setScheme(u"file"_s);
            if(urlDst.scheme().isEmpty())
@@ -271,7 +281,7 @@ bool ExportThread::convert(const std::vector<QBuffer *> &vOutBuff, uint idLib, c
 #endif //USE_KIO
         }
         else
-            sBookFileName = current_out_file;
+            sBookFileName = sCurrentOutFile;
         if(!tool_path.isEmpty())
         {
 #ifdef USE_KIO
@@ -281,8 +291,9 @@ bool ExportThread::convert(const std::vector<QBuffer *> &vOutBuff, uint idLib, c
 #endif
             QString ex = lib.fillParams(tool_path, idBook, fiTmp);
             QStringList listArg = tool_arg.split(u" "_s);
-            for(int i = 0; i != listArg.size(); ++i)
-                listArg[i] = lib.fillParams(listArg[i], idBook, fiTmp);
+            for(auto &arg :listArg)
+               arg = lib.fillParams(arg, idBook, fiTmp);
+
             return (QProcess::execute(ex, listArg) == 0);
         }
     }
@@ -346,8 +357,11 @@ void ExportThread::export_books()
 
     std::vector<std::vector<uint> > vBbooksGroup;
     bool bNeedGroupSeries =
-        (pExportOptions_->format == epub || pExportOptions_->format == mobi ||
-         pExportOptions_->format == azw3 || pExportOptions_->format == mobi7) &&
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        (pExportOptions_->format & (epub2 | azw3| mobi  | mobi7)) &&
+#else // QT_VERSION
+        (BookFormats(pExportOptions_->format) & (epub2 | azw3| mobi  | mobi7)) &&
+#endif // QT_VERSION
             pExportOptions_->bJoinSeries;
 
     for(auto idBook: vBbooks_)

@@ -262,8 +262,8 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(ui->Review, &QTextBrowser::anchorClicked, this, &MainWindow::onReviewLinkClicked );
 
     FillAlphabet(g::options.sAlphabetName);
-    ExportBookListBtn(false);
     updateTitle();
+    updateExportMenu();
 
     ui->tabWidget->setCurrentIndex(nCurrentTab);
     switch (nCurrentTab) {
@@ -299,7 +299,6 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->Books->header()->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->Books->header(), &QWidget::customContextMenuRequested, this, &MainWindow::HeaderContextMenu);
     FillLibrariesMenu();
-    UpdateExportMenu();
 
     changingTrayIcon(g::options.nIconTray, g::options.bTrayColor);
 #ifdef Q_OS_OSX
@@ -890,7 +889,7 @@ void MainWindow::Settings()
             }
         }
 #endif
-        UpdateExportMenu();
+        updateExportMenu();
         resizeEvent(nullptr);
     }
     pDlg->deleteLater();
@@ -1057,6 +1056,7 @@ void MainWindow::onDblClickBook()
         )
             return;
     }
+    //TODO исправить, возможно с xdg-open
     QDesktopServices::openUrl(QUrl::fromLocalFile(sFileName));
 }
 
@@ -1127,16 +1127,9 @@ void MainWindow::onItemChanged(QTreeWidgetItem *item, int)
     QTreeWidgetItem* parent = item->parent();
     if(parent)
         CheckParent(parent);
-    std::vector<uint> vBooks = getCheckedBooks();
-    ExportBookListBtn(!vBooks.empty());
+    updateExportMenuState();
 
     ui->Books->blockSignals(wasBlocked);
-}
-
-void MainWindow::ExportBookListBtn(bool Enable)
-{
-    ui->btnExport->setEnabled(Enable);
-    ui->btnOpenBook->setEnabled(Enable);
 }
 
 void MainWindow::onStartSearch()
@@ -1145,7 +1138,6 @@ void MainWindow::onStartSearch()
 
     QApplication::processEvents();
     ui->Books->clear();
-    ExportBookListBtn(false);
     QString sName = ui->s_name->text().trimmed();
     QString sAuthor = ui->s_author->text().trimmed();
     QString sSeries = ui->s_seria->text().trimmed();
@@ -1371,7 +1363,6 @@ void MainWindow::libraryLoaded()
 void MainWindow::SelectGenre()
 {
     ui->Books->clear();
-    ExportBookListBtn(false);
     if(ui->GenreList->selectedItems().count() == 0)
         return;
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
@@ -1405,7 +1396,6 @@ void MainWindow::SelectGenre()
 void MainWindow::selectSeries()
 {
     ui->Books->clear();
-    ExportBookListBtn(false);
     if(ui->SeriaList->selectedItems().count() == 0){
         ui->Books->clear();
         return;
@@ -1434,7 +1424,6 @@ void MainWindow::selectSeries()
 */
 void MainWindow::SelectAuthor()
 {
-    ExportBookListBtn(false);
     if(ui->AuthorList->selectedItems().count() == 0){
         ui->Books->clear();
         return;
@@ -1462,15 +1451,14 @@ void MainWindow::SelectAuthor()
 
 void MainWindow::onSelectBook()
 {
+    updateExportMenuState();
     uint idBook = idSelectedBook();
     if(idBook == 0)
     {
-        ExportBookListBtn(false);
         ui->Review->setHtml(u""_s);
         pCover->setImage(QImage());;
         return;
     }
-    ExportBookListBtn(true);
     idCurrentBook_ = idBook;
     if(!g::options.bGuiAsyncInfo){
         SLib& lib = g::libs[g::idCurrentLib];
@@ -1891,6 +1879,7 @@ void MainWindow::ContextMenu(QPoint point)
         {
             QAction *action = new QAction(i->text(), save);
             action->setData(i->data().toInt());
+            action->setEnabled(i->isEnabled());
             connect(action, &QAction::triggered, this, &MainWindow::ExportAction);
             save->addAction(action);
         }
@@ -2591,35 +2580,30 @@ bool MainWindow::IsBookInList(const SBook &book, uint idTagFilter)
     return true;
 }
 
-void MainWindow::UpdateExportMenu()
+void MainWindow::updateExportMenu()
 {
-    bool bKindlegenInstalled = kindlegenInstalled();
     QMenu* menu = ui->btnExport->menu();
     if(menu)
     {
         ui->btnExport->menu()->clear();
+        ui->btnExport->setDefaultAction(nullptr);
     }
     else
     {
         menu = new QMenu(this);
         ui->btnExport->setMenu(menu);
     }
-    //ui->btnExport->setDefaultAction(nullptr);
     int count = g::options.vExportOptions.size();
     for(int i = 0; i<count; i++)
     {
         const ExportOptions &exportOptions = g::options.vExportOptions.at(i);
-        if(bKindlegenInstalled ||
-            (exportOptions.format != mobi && exportOptions.format != azw3 && exportOptions.format != mobi7))
-        {
-            QAction *action = new QAction(exportOptions.sName, menu);
-            action->setData(i);
+        QAction *action = new QAction(exportOptions.sName, menu);
+        action->setData(i);
 
-            menu->addAction(action);
-            if(exportOptions.bDefault)
-            {
-                ui->btnExport->setDefaultAction(action);
-            }
+        menu->addAction(action);
+        if(exportOptions.bDefault)
+        {
+            ui->btnExport->setDefaultAction(action);
         }
     }
     if(count == 0)
@@ -2630,9 +2614,7 @@ void MainWindow::UpdateExportMenu()
        ui->btnExport->setDefaultAction(action);
     }
     if(menu->actions().count() == 0)
-    {
         return;
-    }
     if(!ui->btnExport->defaultAction())
     {
         ui->btnExport->setDefaultAction(menu->actions().constFirst());
@@ -2651,7 +2633,39 @@ void MainWindow::UpdateExportMenu()
     connect(ui->btnExport->defaultAction(), &QAction::changed, this, [this](){
         ui->btnExport->setIcon(themedIcon(u"document-send"_s));
     });
-    ui->btnExport->setEnabled(ui->Books->selectedItems().count() > 0);
+    updateExportMenuState();
+}
+
+void MainWindow::updateExportMenuState()
+{
+    const auto &books = g::libs[g::idCurrentLib].books;
+
+    std::vector<uint> vBooks = getCheckedBooks();
+    BookFormats formats;
+    for(auto idBook :vBooks){
+        const QString &sFormat = books.at(idBook).sFormat;
+        const auto it = g::inputFormats.find(sFormat);
+        formats |= (it != g::inputFormats.cend()) ? it->second : BookFormat::other;
+    }
+
+    auto menu = ui->btnExport->menu();
+    if(menu == nullptr)
+        return;
+    const auto actions = menu->actions();
+    for(QAction* action: actions )
+    {
+        const ExportOptions &exportOptions = g::options.vExportOptions.at(action->data().toUInt());
+        bool bEnabled = std::ranges::any_of(g::conversions, [&](const auto &entry) {
+            const auto &[c,i,e] = entry;
+            return (c == exportOptions.converter) && i&formats && e&exportOptions.format;
+        });
+        action->setEnabled(bEnabled);
+    }
+    ui->btnExport->setEnabled(vBooks.size() > 0);
+    if(ui->btnExport->defaultAction()->isEnabled())
+        ui->btnExport->setPopupMode(QToolButton::MenuButtonPopup);
+    else
+        ui->btnExport->setPopupMode(QToolButton::InstantPopup);
 }
 
 void MainWindow::ExportAction()
@@ -2891,7 +2905,6 @@ void MainWindow::onTabWidgetChanged(int index)
     case TabSearch: //Поиск
         ui->frame_3->setEnabled(false);
         FillListBooks(vFoundBooks_ ,{} , 0);
-        ExportBookListBtn(false);
         break;
     }
 }

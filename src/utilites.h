@@ -82,6 +82,7 @@ void setProxy();
 QSharedPointer<QSettings> GetSettings(bool bReopen = false);
 void setLocale(const QString &sLocale);
 bool kindlegenInstalled();
+bool fbcInstalled();
 QIcon themedIcon(const QString &sIcon);
 QPixmap renderSvg(QSvgRenderer &render, bool bDark);
 

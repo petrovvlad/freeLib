@@ -21,8 +21,26 @@
 #include "utilites.h"
 #include "bookfile.h"
 
-QString mime(QStringView sFormat)
+using enum BookFormat;
+
+QString mime(BookFormat format, QStringView sFormat)
 {
+    switch (format) {
+    case fb2:
+        return u"application/x-fictionbook+xml"_s;
+    case epub2:
+    case epub3:
+        return u"application/epub+zip"_s;
+    case azw3:
+        return u"application/x-mobi8-ebook"_s;
+        break;
+    case mobi:
+        return u"application/x-mobipocket-ebook"_s;
+        break;
+    default:
+        break;
+    }
+
     if(sFormat == u"djv" || sFormat == u"djvu")
         return u"image/vnd-djvu"_s;
     if(sFormat == u"doc")
@@ -566,22 +584,40 @@ std::vector<uint> opds_server::listBooks(const SLib &lib, uint idAuthor, uint id
 
 std::vector<uint> opds_server::listGenreBooks(const SLib &lib, ushort idGenre, const QStringView sLanguageFilter)
 {
-    std::vector<uint> vBooks;
-    for(const auto &[idBook, book] :lib.books){
+    auto isMatch = [&](const auto& pair) {
+        const auto& book = pair.second;
         if(book.bDeleted) [[unlikely]]
-            continue;
-        for(auto iGenre: book.vIdGenres){
-            if(iGenre == idGenre){
-                if(sLanguageFilter.isEmpty() || sLanguageFilter == lib.vLanguages[book.idLanguage]){
-                    vBooks.push_back(idBook);
-                    break;
-                }
-            }
-        }
-    }
+            return false;
 
-    sort(vBooks, [&lib](uint lhs, uint rhs){
-        return localeStringCompare(lib.books.at(lhs).sName,lib.books.at(rhs).sName);
+        const bool hasLanguage = sLanguageFilter.isEmpty() ||
+                                 sLanguageFilter == lib.vLanguages[book.idLanguage];
+
+#if __cplusplus >= 202302L
+        return hasLanguage && std::ranges::contains(book.vIdGenres, idGenre);
+#else
+        if(!hasLanguage)
+            return false;
+        return std::ranges::find(book.vIdGenres, idGenre) != book.vIdGenres.end();
+#endif
+    };
+
+
+#if __cplusplus >= 202302L
+    auto vBooks = lib.books
+                  | std::views::filter(isMatch)
+                  | std::views::keys
+                  | std::ranges::to<std::vector>();
+#else
+    auto filteredIds = lib.books
+                       | std::views::filter(isMatch)
+                       | std::views::keys;
+
+    std::vector<uint> vBooks;
+    std::ranges::copy(filteredIds, std::back_inserter(vBooks));
+#endif
+
+    sort(vBooks, [&lib](uint lhs, uint rhs) {
+        return localeStringCompare(lib.books.at(lhs).sName, lib.books.at(rhs).sName);
     });
 
     return vBooks;
@@ -591,22 +627,23 @@ std::vector<uint> opds_server::searchTitle(const SLib &lib, const QString &sTitl
 {
     QString sSearch = simplifySearchString(sTitle);
     std::vector<uint> vBooks;
-    if(!sSearch.isEmpty()){
-        vBooks = blockingFiltered(lib.books, [&](const auto &book){
-            if(!book.bDeleted) [[likely]]{
-                QString sName = simplifySearchString(book.sName);
-                if(sName.contains(sSearch)){
-                    if(sLanguageFilter.isEmpty() || sLanguageFilter == lib.vLanguages[book.idLanguage])
-                        return true;
-                }
-            }
-            return false;
-        });
+    if(sSearch.isEmpty())
+        return vBooks;
 
-        sort(vBooks, [&lib](uint lhs, uint rhs){
-            return localeStringCompare(lib.books.at(lhs).sName, lib.books.at(rhs).sName);
-        });
-    }
+    vBooks = blockingFiltered(lib.books, [&](const auto &book){
+        if(book.bDeleted) [[unlikely]]
+            return false;
+        QString sName = simplifySearchString(book.sName);
+        if(!sName.contains(sSearch))
+            return false;
+        if(sLanguageFilter.isEmpty() || sLanguageFilter == lib.vLanguages[book.idLanguage])
+            return true;
+        return false;
+    });
+
+    sort(vBooks, [&lib](uint lhs, uint rhs){
+        return localeStringCompare(lib.books.at(lhs).sName, lib.books.at(rhs).sName);
+    });
     return vBooks;
 }
 
@@ -618,14 +655,15 @@ std::vector<uint> opds_server::searchBooks(const SLib &lib, const QString &sAuth
     std::vector<uint> vBooks;
 
     vBooks = blockingFiltered(lib.books, [&](const auto &book){
-        if(!book.bDeleted) [[likely]]{
-            QString sName = simplifySearchString(book.sName);
-            if(sName.contains(sSimplifiedTitle)){
-                if(sAuthor.isEmpty() || std::any_of(book.vIdAuthors.begin(), book.vIdAuthors.end(), [&stIdAuthors](auto idAuthor){return stIdAuthors.contains(idAuthor);}))
-                    if(sLanguageFilter.isEmpty() || sLanguageFilter == lib.vLanguages[book.idLanguage])
-                        return true;
-            }
-        }
+        if(book.bDeleted) [[unlikely]]
+            return false;
+        QString sName = simplifySearchString(book.sName);
+        if(!sName.contains(sSimplifiedTitle))
+            return false;
+        if(!sAuthor.isEmpty() && std::ranges::any_of(book.vIdAuthors, [&stIdAuthors](auto idAuthor){return stIdAuthors.contains(idAuthor);}))
+            return false;
+        if(sLanguageFilter.isEmpty() || sLanguageFilter == lib.vLanguages[book.idLanguage])
+            return true;
         return false;
     });
 
@@ -644,16 +682,16 @@ auto opds_server::searchSeries(const SLib &lib, const QString &sSeries, const QS
 
     std::mutex m;
     blockingMap(lib.books, [&](auto &book){
-        if(!book.series.empty() && !book.bDeleted){
-            if(sLanguageFilter.isEmpty() || sLanguageFilter == lib.vLanguages[book.idLanguage]){
-                for(const auto idSeries :book.series | std::views::keys){
-                    const auto &series = lib.series.at(idSeries);
-                    QString sName  = simplifySearchString(series.sName);
-                    if(sName.contains(sSearchSimplefied)){
-                        std::lock_guard<std::mutex> guard(m);
-                        mSeries[idSeries]++;
-                    }
-                }
+        if(book.bDeleted || book.series.empty())
+            return;
+        if(!sLanguageFilter.isEmpty() && sLanguageFilter != lib.vLanguages[book.idLanguage])
+            return;
+        for(const auto idSeries :book.series | std::views::keys){
+            const auto &series = lib.series.at(idSeries);
+            QString sName  = simplifySearchString(series.sName);
+            if(sName.contains(sSearchSimplefied)){
+                std::lock_guard<std::mutex> guard(m);
+                mSeries[idSeries]++;
             }
         }
     });
@@ -1043,25 +1081,20 @@ QHttpServerResponse opds_server::generatePageHTML(const std::vector<uint> &vBook
     return responseHTML();
 }
 
-int convertFormatAvaible()
+BookFormats convertFormatAvaible(const QString &sSrcFormat)
 {
-    int result = 0;
-    bool bKindleInstallsed = kindlegenInstalled();
+    BookFormats result = asis;
+    const auto it = g::inputFormats.find(sSrcFormat);
+    BookFormat srcFormat = (it == g::inputFormats.cend()) ?other :it->second;
+
     int count = g::options.vExportOptions.size();
     for(int i=0; i<count; i++)
     {
         auto &exportOptions = g::options.vExportOptions[i];
-        if(exportOptions.bUseForHttp){
-            if(exportOptions.format == epub){
-                result |= epub;
-                continue;
-            }
-            if(bKindleInstallsed){
-                if(exportOptions.format == mobi)
-                    result |= mobi;
-                if(exportOptions.format == azw3)
-                    result |= azw3;
-            }
+        if(!exportOptions.bUseForHttp) continue;
+        for(const auto &[c, i, e] :g::conversions){
+            if((exportOptions.converter == c) && g::converterInstalled.at(c) && i&srcFormat && e&exportOptions.format)
+                result |= exportOptions.format;
         }
     }
     return result;
@@ -1082,17 +1115,16 @@ void opds_server::fillPageHTML(const std::vector<uint> &vBooks, SLib &lib, QDomE
     if(nPage == 0)
         nPage = 1;
 
-
     uint iBookBegin = (nPage-1)*nMaxBooksPerPage;
     uint iBookEnd = std::min(static_cast<uint>(vBooks.size()), nPage*nMaxBooksPerPage);
     loadAnnotations(vBooks, lib, iBookBegin, iBookEnd);
 
-    auto convertFormats =  convertFormatAvaible();
     auto divList = addNode(feed, u"div"_s, u"bookslist"_s);
 
     for(uint iBook = iBookBegin; iBook < iBookEnd; ++iBook){
         uint idBook = vBooks.at(iBook);
         SBook& book = lib.books.at(idBook);
+
         QString sIdBook = QString::number(idBook);
         QDomElement entry = addNode(divList, u"div"_s, u"bookcard"_s);
 
@@ -1115,30 +1147,32 @@ void opds_server::fillPageHTML(const std::vector<uint> &vBooks, SLib &lib, QDomE
         divBook.appendChild(br);
         auto divDownload = addNode(divBook, u"div"_s, u"download"_s);
 
-        if(book.sFormat == u"fb2" || book.sFormat == u"fb2.zip")
-        {
-            addDownloadItem(divDownload, u"fb2"_s, sLibUrl % u"/book/"_s % sIdBook % u"/fb2"_s % sSessionQuery);
-            if(convertFormats & epub)
-                addDownloadItem(divDownload, u"epub"_s, sLibUrl % u"/book/"_s % sIdBook % u"/epub"_s % sSessionQuery);
-            if(convertFormats & mobi)
-                addDownloadItem(divDownload, u"mobi"_s, sLibUrl % u"/book/"_s % sIdBook % u"/mobi"_s % sSessionQuery);
-            if(convertFormats & azw3)
-                addDownloadItem(divDownload, u"azw3"_s, sLibUrl % u"/book/"_s % sIdBook % u"/azw3"_s % sSessionQuery);
+        auto formats = convertFormatAvaible(book.sFormat);
+        for(quint32 bit = 0; bit < 31u; ++bit){
+            BookFormat f = BookFormat(quint32{1} << bit);
+            if(!(formats&f)) continue;
+            QString sFormat;
+            if(f==asis){
+                sFormat = book.sFormat;
+                if(sFormat == u"zip"){
+                    for(const auto &[f,s] :g::stringFormat){
+                        if(book.sName.endsWith(u"("_s % s % u")"_s)){
+                            sFormat = s;
+                            break;
+                        }
+                    }
+                }
+            }
+            else{
+                sFormat = g::stringFormat.at(f);
+            }
+            QString sDownload;
+            if(sFormat == u"fb2" || sFormat == u"epub2" || sFormat == u"epub3" || sFormat == u"mobi" || sFormat == u"pdf")
+                sDownload = sFormat;
+            else
+                sDownload = u"download"_s;
+            addDownloadItem(divDownload, sFormat, sLibUrl % u"/book/"_s % sIdBook % u"/"_s %sFormat % sSessionQuery);
         }
-        else if(book.sFormat == u"epub" || book.sFormat == u"epub.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(epub)")))
-        {
-            addDownloadItem(divDownload, u"epub"_s, sLibUrl % u"/book/"_s % sIdBook % u"/epub"_s % sSessionQuery);
-            if(convertFormats & mobi)
-                addDownloadItem(divDownload, u"mobi"_s, sLibUrl % u"/book/"_s % sIdBook % u"/mobi"_s % sSessionQuery);
-        }
-        else if(book.sFormat == u"mobi"_s)
-            addDownloadItem(divDownload, u"mobi"_s, sLibUrl % u"/book/"_s % sIdBook % u"/mobi"_s % sSessionQuery);
-        else if(book.sFormat == u"pdf" || book.sFormat == u"pdf.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(pdf)")))
-            addDownloadItem(divDownload, u"pdf"_s, sLibUrl % u"/book/"_s % sIdBook % u"/pdf"_s % sSessionQuery);
-        else if(book.sFormat == u"djvu" || book.sFormat == u"djvu.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(djvu)")))
-            addDownloadItem(divDownload, u"djvu"_s, sLibUrl % u"/book/"_s % sIdBook % u"/djvu"_s % sSessionQuery);
-        else
-            addDownloadItem(divDownload, book.sFormat, sLibUrl % u"/book/"_s % sIdBook % u"/download"_s % sSessionQuery);
 
         if(g::options.bOpdsShowAnotation)
             addTextNode(divBook, u"div"_s, book.sAnnotation, u"annotation"_s);
@@ -1216,7 +1250,6 @@ QString opds_server::generatePageOPDS(const std::vector<uint> &vBooks, SLib &lib
 
         addLink(feed, u"application/atom+xml;profile=opds-catalog"_s, hrefOfPage(url, nPage), u"self"_s);
     }
-    auto convertFormats =  convertFormatAvaible();
 
 
     for(uint iBook = iBookBegin; iBook < iBookEnd; ++iBook){
@@ -1241,31 +1274,39 @@ QString opds_server::generatePageOPDS(const std::vector<uint> &vBooks, SLib &lib
             category.setAttribute(u"label"_s, g::genres[idGenre].sName);
         }
         QDomElement el;
-        if(book.sFormat == u"fb2" || book.sFormat == u"fb2.zip")
-        {
-            addLink(entry, u"application/x-fictionbook+xml"_s, sLibUrl % u"/book/"_s % sIdBook % u"/fb2"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & epub)
-                addLink(entry, u"application/epub+zip"_s, sLibUrl % u"/book/"_s % sIdBook % u"/epub"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & mobi)
-                addLink(entry, u"application/x-mobipocket-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/mobi"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & azw3)
-                addLink(entry, u"application/x-mobi8-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/azw3"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
+        auto formats = convertFormatAvaible(book.sFormat);
+        for(quint32 bit = 0; bit < 31u; ++bit){
+            BookFormat f = BookFormat(quint32{1} << bit);
+            if(!(formats&f)) continue;
+            QString sFormat;
+            if(f==asis){
+                sFormat = book.sFormat;
+                if(sFormat == u"zip"){
+                    for(const auto &[f,s] :g::stringFormat){
+                        if(book.sName.endsWith(u"("_s % s % u")"_s)){
+                            sFormat = s;
+                            break;
+                        }
+                    }
+                }
+            }
+            else{
+                sFormat = g::stringFormat.at(f);
+            }
+            QString sDownload;
+            if(sFormat == u"fb2" || sFormat == u"epub2" || sFormat == u"epub3" || sFormat == u"mobi" || sFormat == u"pdf")
+                sDownload = u"/"_s + sFormat;
+            else
+                sDownload = u"/download"_s;
+
+            QString sMime = mime(f, sFormat);
+
+            if(sDownload == u"/download")
+                addLink(entry, sMime, sLibUrl % u"/book/"_s % sIdBook % sDownload % sSessionQuery,  u"alternate"_s, tr("Download"));
+            else
+                addLink(entry, sMime, sLibUrl % u"/book/"_s % sIdBook % sDownload % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
         }
-        else if(book.sFormat == u"epub" || book.sFormat == u"epub.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(epub)")))
-        {
-            addLink(entry, u"application/epub+zip"_s, sLibUrl % u"/book/"_s % sIdBook % u"/download"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & mobi)
-                addLink(entry, u"application/x-mobipocket-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/mobi"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & azw3)
-                addLink(entry, u"application/x-mobi8-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/azw3"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        }else if(book.sFormat == u"mobi")
-            addLink(entry, u"application/x-mobipocket-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/download"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        else if(book.sFormat == u"pdf" || book.sFormat == u"pdf.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(pdf)")))
-            addLink(entry, u"application/pdf"_s, sLibUrl % u"/book/"_s % sIdBook % u"/pdf"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        else if(book.sFormat == u"djvu" || book.sFormat == u"djvu.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(djvu)")))
-            addLink(entry, u"mage/vnd-djvu"_s, sLibUrl % u"/book/"_s % sIdBook % u"/djvu"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        else
-            addLink(entry, mime(book.sFormat), sLibUrl % u"/book/"_s % sIdBook % u"/download"_s % sSessionQuery, u"alternate"_s, tr("Download"));
+
 
         if(g::options.bOpdsShowCover)
         {
@@ -1328,7 +1369,6 @@ QHttpServerResponse opds_server::generatePageOPDS2(const std::vector<uint> &vBoo
         metadata[u"itemsPerPage"] = static_cast<int>(nMaxBooksPerPage);
         root[u"metadata"] = metadata;
     }
-    auto convertFormats =  convertFormatAvaible();
 
     QJsonArray publications;
     for(uint iBook = iBookBegin; iBook < iBookEnd; ++iBook){
@@ -1382,31 +1422,39 @@ QHttpServerResponse opds_server::generatePageOPDS2(const std::vector<uint> &vBoo
         entry[u"metadata"] = metadata;
 
         QJsonArray links;
-        if(book.sFormat == u"fb2" || book.sFormat == u"fb2.zip")
-        {
-            addLink(links, u"application/x-fictionbook+xml"_s, sLibUrl % u"/book/"_s % sIdBook % u"/fb2"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & epub)
-                addLink(links, u"application/epub+zip"_s, sLibUrl % u"/book/"_s % sIdBook % u"/epub"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & mobi)
-                addLink(links, u"application/x-mobipocket-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/mobi"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & azw3)
-                addLink(links, u"application/x-mobi8-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/azw3"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
+        auto formats = convertFormatAvaible(book.sFormat);
+        for(quint32 bit = 0; bit < 31u; ++bit){
+            BookFormat f = BookFormat(quint32{1} << bit);
+            if(!(formats&f)) continue;
+            QString sFormat;
+            if(f==asis){
+                sFormat = book.sFormat;
+                if(sFormat == u"zip"){
+                    for(const auto &[f,s] :g::stringFormat){
+                        if(book.sName.endsWith(u"("_s % s % u")"_s)){
+                            sFormat = s;
+                            break;
+                        }
+                    }
+                }
+            }
+            else{
+                sFormat = g::stringFormat.at(f);
+            }
+            QString sDownload;
+            if(sFormat == u"fb2" || sFormat == u"epub2" || sFormat == u"epub3" || sFormat == u"mobi" || sFormat == u"pdf")
+                sDownload = u"/"_s + sFormat;
+            else
+                sDownload = u"/download"_s;
+
+            QString sMime = mime(f, sFormat);
+
+            if(sDownload == u"/download")
+                addLink(links, sMime, sLibUrl % u"/book/"_s % sIdBook % sDownload % sSessionQuery,  u"http://opds-spec.org/acquisition/open-access"_s);
+            else
+                addLink(links, sMime, sLibUrl % u"/book/"_s % sIdBook % sDownload % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
         }
-        else if(book.sFormat == u"epub" || book.sFormat == u"epub.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(epub)")))
-        {
-            addLink(links, u"application/epub+zip"_s, sLibUrl % u"/book/"_s % sIdBook % u"/epub"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & mobi)
-                addLink(links, u"application/x-mobipocket-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/mobi"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-            if(convertFormats & azw3)
-                addLink(links, u"application/x-mobi8-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/azw3"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        }else if(book.sFormat == u"mobi")
-            addLink(links, u"application/x-mobipocket-ebook"_s, sLibUrl % u"/book/"_s % sIdBook % u"/download"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        else if(book.sFormat == u"pdf" || book.sFormat == u"pdf.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(pdf)")))
-            addLink(links, u"application/pdf"_s, sLibUrl % u"/book/"_s % sIdBook % u"/pdf"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        else if(book.sFormat == u"djvu" || book.sFormat == u"djvu.zip" || (book.sFormat == u"zip" && book.sName.endsWith(u"(djvu)")))
-            addLink(links, u"image/vnd-djvu"_s, sLibUrl % u"/book/"_s % sIdBook % u"/djvu"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
-        else
-            addLink(links,  mime(book.sFormat), sLibUrl % u"/book/"_s % sIdBook % u"/download"_s % sSessionQuery, u"http://opds-spec.org/acquisition/open-access"_s);
+
         entry[u"links"] = links;
 
         if(g::options.bOpdsShowCover)
@@ -1717,11 +1765,11 @@ QHttpServerResponse opds_server::authorsIndexOPDS(uint idLib, const QString &sIn
     int count = 0;
     QString sLowerIndex = sIndex.toCaseFolded();
     for(const auto &book :pLib->books | std::views::values){
-        if(!book.bDeleted) [[likely]]{
-            if(sLanguageFilter_.isEmpty() || sLanguageFilter_ == pLib->vLanguages[book.idLanguage])
-                for(auto idAuthor :book.vIdAuthors)
-                    setIdAuthors.insert(idAuthor);
-        }
+        if(book.bDeleted) [[unlikely]]
+            continue;
+        if(sLanguageFilter_.isEmpty() || sLanguageFilter_ == pLib->vLanguages[book.idLanguage])
+            for(auto idAuthor :book.vIdAuthors)
+                setIdAuthors.insert(idAuthor);
     }
     for(auto idAuthor :setIdAuthors)
     {
@@ -3058,6 +3106,8 @@ QHttpServerResponse opds_server::searchOPDS2(uint idLib, const QHttpServerReques
 
 QHttpServerResponse opds_server::convert(uint idLib, uint idBook, const QString &sFormat, bool opds)
 {
+    using enum Converter;
+
     QByteArray baContentType;
     QString sContentDisposition;
     SLib *pLib = getLib(idLib, u""_s);
@@ -3068,26 +3118,20 @@ QHttpServerResponse opds_server::convert(uint idLib, uint idBook, const QString 
     auto &book = pLib->books[idBook];
     baBook = bookFile.data();
 
-    ExportOptions *pExportOptions = nullptr;
-    int count = g::options.vExportOptions.size();
-    ExportFormat format;
-    if(sFormat == u"fb2")
-         format = fb2;
-    else if(sFormat == u"epub")
-        format = epub;
-    else if(sFormat == u"azw3")
-        format = azw3;
-    else if(sFormat == u"mobi")
-        format = mobi;
-    else if(sFormat == u"mobi7")
-        format = mobi7;
-    else
-        format = asis;
+    BookFormat format = asis;
+    for(const auto &[f,s] :g::stringFormat){
+        if(s==sFormat){
+            format = f;
+            break;
+        }
+    }
 
+    const ExportOptions *pExportOptions = nullptr;
+    int count = g::options.vExportOptions.size();
     for(int i=0; i<count; i++)
     {
         if((g::options.vExportOptions[i].format == format && g::options.vExportOptions[i].bUseForHttp) ||
-            (sFormat == u"fb2"_s && g::options.vExportOptions[i].format == asis && pLib->books[idBook].sFormat == u"fb2"_s))
+            (format ==  g::options.vExportOptions[i].format))
         {
             pExportOptions = &g::options.vExportOptions[i];
             break;
@@ -3101,7 +3145,7 @@ QHttpServerResponse opds_server::convert(uint idLib, uint idBook, const QString 
             sBookFileName = pExportOptions->sExportFileName;
         if(sBookFileName.isEmpty())
             sBookFileName = QString(ExportOptions::sDefaultEexpFileName);
-        sBookFileName = pLib->fillParams(sBookFileName, idBook) % u"."_s % (sFormat == u"download"_s ? book.sFormat :sFormat);
+        sBookFileName = pLib->fillParams(sBookFileName, idBook) % u"."_s % (format==asis ? book.sFormat :sFormat);
         if(pExportOptions != nullptr && pExportOptions->bTransliteration)
             sBookFileName = Transliteration(sBookFileName);
         sBookFileName.replace(u' ', u'_');
@@ -3113,44 +3157,37 @@ QHttpServerResponse opds_server::convert(uint idLib, uint idBook, const QString 
         sBookFileName = book_file.fileName();
         if(pExportOptions != nullptr && pExportOptions->bOriginalFileName)
             sBookFileName = book.sFile % u"."_s % sFormat;;
-        if(format == epub || format == mobi || format == azw3)
+        if(pExportOptions != nullptr && Converters(pExportOptions->converter)&(freeLib|kindlegen|fbc))
         {
-            QString sBookFormat = book.sFormat;
-            if(sBookFormat == u"epub.zip" || (sBookFormat == u"zip" && book.sName.endsWith(u"(epub)")))
-                sBookFormat = u"epub"_s;
-            if(sBookFormat != sFormat){
-                QFile file;
-                file.setFileName(QDir::tempPath() % u"/freeLib/book0."_s % sBookFormat);
-                if(file.open(QFile::WriteOnly)){
-                    file.write(baBook);
-                    file.close();
-                }
-                QFileInfo fi(file);
+            QFile file;
+            file.setFileName(QDir::tempPath() % u"/freeLib/book0."_s % book.sFormat);
+            if(file.open(QFile::WriteOnly)){
+                file.write(baBook);
+                file.close();
+            }
+            QFileInfo fi(file);
 
+            QString sOutFile;
+
+            if(Converters(pExportOptions->converter)&(freeLib|kindlegen)){
                 fb2mobi conv(pExportOptions, idLib);
-                QString sOutFile = conv.convert({fi.absoluteFilePath()}, idBook);
-                file.setFileName(sOutFile);
-                if(file.open(QFile::ReadOnly))
-                    baBook = file.readAll();
+                sOutFile = conv.convert({fi.absoluteFilePath()}, idBook);
+            }else{
+                QString sExt = g::stringExt.at(pExportOptions->format);
+                sOutFile = fi.path() % u"/"_s % fi.completeBaseName() % u"."_s % sExt;
+                QStringList args = {u"convert"_s, u"--to"_s, sFormat, fi.filePath(), u"-o"_s, sOutFile};
+                QProcess::execute(u"fbc"_s, args);
+            }
+            file.remove();
+            file.setFileName(sOutFile);
+            if(file.open(QFile::ReadOnly)){
+                baBook = file.readAll();
+                file.close();
+                file.remove();
             }
         }
-        switch (format) {
-        case fb2:
-            baContentType = "application/x-fictionbook+xml"_ba;
-            break;
-        case epub:
-            baContentType = "application/epub+zip"_ba;
-            break;
-        case azw3:
-            baContentType = "application/x-mobi8-ebook"_ba;
-            break;
-        case mobi:
-            baContentType = "application/x-mobipocket-ebook"_ba;
-            break;
-        default:
-            baContentType = mime(sFormat).toUtf8();
-            break;
-        }
+        baContentType = mime(format, sFormat).toUtf8();
+
         sContentDisposition = u"attachment; filename=\""_s % sBookFileName % u"\""_s;
     }
     QHttpServerResponse result(baBook);

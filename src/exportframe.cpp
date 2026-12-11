@@ -9,24 +9,96 @@
 
 #include "utilites.h"
 
+using enum BookFormat;
+using enum Converter;
+
+void enableItem(QComboBox *comboBox, int index, bool enabled)
+{
+    if (!comboBox || index < 0 || index >= comboBox->count())
+        return;
+
+    QStandardItemModel *model = qobject_cast<QStandardItemModel*>(comboBox->model());
+    if (!model)
+        return;
+
+    QStandardItem *item = model->item(index);
+    if (!item)
+        return;
+
+    Qt::ItemFlags flags = item->flags();
+
+    if (enabled) {
+        flags |= Qt::ItemIsEnabled | Qt::ItemIsSelectable;
+    } else {
+        flags &= ~(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+    }
+
+    item->setFlags(flags);
+}
+
+void updateCurrentItemColor(QComboBox *comboBox)
+{
+    if (!comboBox)
+        return;
+
+    QStandardItemModel *model = qobject_cast<QStandardItemModel*>(comboBox->model());
+    if (!model)
+        return;
+
+    const int index = comboBox->currentIndex();
+    if (index < 0 || index >= model->rowCount())
+        return;
+
+    QStandardItem *item = model->item(index);
+    if (!item)
+        return;
+
+    const bool isDisabled = !(item->flags() & Qt::ItemIsEnabled);
+
+    QPalette palette = comboBox->palette();
+
+    if (isDisabled) {
+        const QColor disabledColor = QApplication::palette().color(QPalette::Disabled, QPalette::Text);
+        palette.setColor(QPalette::Text, disabledColor);
+        palette.setColor(QPalette::ButtonText, disabledColor);
+        palette.setColor(QPalette::WindowText, disabledColor);
+    } else {
+        palette = comboBox->style()->standardPalette();
+    }
+
+    comboBox->setPalette(palette);
+}
+
 ExportFrame::ExportFrame(QWidget *parent) :
     QFrame(parent),
     ui(new Ui::ExportFrame)
 {
     ui->setupUi(this);
     ui->stackedWidget->setCurrentIndex(0);
-    ui->OutputFormat->addItem(u"-"_s, ExportFormat::asis);
-    ui->OutputFormat->addItem(u"EPUB"_s, ExportFormat::epub);
-    ui->OutputFormat->addItem(u"AZW3"_s, ExportFormat::azw3);
-    ui->OutputFormat->addItem(u"MOBI"_s, ExportFormat::mobi);
-    ui->OutputFormat->addItem(u"MOBI7"_s, ExportFormat::mobi7);
+    for(quint32 bit = 0; bit < 31u; ++bit){
+        BookFormat format = static_cast<BookFormat>(quint32{1} << bit);
+        for(const auto &[c, i, e] :g::conversions){
+            if (!(e & BookFormats(format)))          continue;
+            if (!g::converterInstalled.at(c)) continue;
 
-    onOutputFormatChanged(0);
+            const auto it = g::stringFormat.find(format);
+            if (it == g::stringFormat.cend()) continue;
+
+            ui->OutputFormat->addItem(it->second, QVariant::fromValue(format));
+            break;
+        }
+    }
+
     onConnectionTypeChanged(0);
     connect(ui->radioDevice, &QRadioButton::toggled, this, &ExportFrame::onRadioDeviceToggled);
     connect(ui->radioEmail, &QRadioButton::toggled, this, &ExportFrame::onRadioEmailToggled);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     connect(ui->OutputFormat, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &ExportFrame::onOutputFormatChanged);
-    // connect(ui->ConnectionType, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &ExportFrame::onConnectionTypeChanged);
+    connect(ui->converter, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &ExportFrame::onConverterChanged);
+#else //QT_VERSION
+    connect(ui->OutputFormat, &QComboBox::currentIndexChanged, this, &ExportFrame::onOutputFormatChanged);
+    connect(ui->converter, &QComboBox::currentIndexChanged, this, &ExportFrame::onConverterChanged);
+#endif //QT_VERSION
     connect(ui->ConnectionType, &QComboBox::currentTextChanged, this, &ExportFrame::onConnectionTypeChanged);
 #if QT_VERSION < QT_VERSION_CHECK(6, 7, 0)
     connect(ui->originalFileName, &QCheckBox::stateChanged, this, &ExportFrame::onOriginalFileNameChanged);
@@ -56,7 +128,6 @@ ExportFrame::~ExportFrame()
     delete ui;
 }
 
-
 void ExportFrame::onRadioDeviceToggled(bool checked)
 {
     if(checked)
@@ -71,7 +142,31 @@ void ExportFrame::onRadioEmailToggled(bool checked)
 
 void ExportFrame::onOutputFormatChanged(int /*index*/)
 {
+    auto format = ui->OutputFormat->currentData().value<BookFormat>();
+    ui->converter->clear();
+    Converters convertrs;
+    for(const auto &[c, i, e] :g::conversions){
+        if(e&format && g::converterInstalled.at(c)){
+            convertrs |= c;
+        }
+    }
+
+    for(quint32 bit = 0; bit < 31u; ++bit){
+        Converter c = static_cast<Converter>(quint32{1} << bit);
+
+        const auto &it = g::stringConverter.find(c);
+        if(it == g::stringConverter.cend())
+            break;
+        if(convertrs & c)
+            ui->converter->addItem(it->second, QVariant::fromValue(c));
+    }
+    updateCurrentItemColor(ui->OutputFormat);
     emit OutputFormatChanged();
+}
+
+void ExportFrame::onConverterChanged(int index)
+{
+    emit ConverterChanged();
 }
 
 void ExportFrame::onConnectionTypeChanged(const QString &text)
@@ -100,8 +195,15 @@ void ExportFrame::Load(const ExportOptions *pExportOptions)
     ui->ConnectionType->setCurrentIndex(pExportOptions->nEmailConnectionType);
     auto count = ui->OutputFormat->count();
     for(int i=0; i<count; ++i){
-        if(ui->OutputFormat->itemData(i) == pExportOptions->format){
+        if(ui->OutputFormat->itemData(i).value<BookFormat>() == pExportOptions->format){
             ui->OutputFormat->setCurrentIndex(i);
+            break;
+        }
+    }
+    count = ui->converter->count();
+    for(int i=0; i<count; ++i){
+        if(ui->converter->itemData(i).value<Converter>() == pExportOptions->converter){
+            ui->converter->setCurrentIndex(i);
             break;
         }
     }
@@ -119,9 +221,14 @@ void ExportFrame::Load(const ExportOptions *pExportOptions)
     connect(ui->ConnectionType, &QComboBox::currentTextChanged, this, &ExportFrame::onConnectionTypeChanged);
 }
 
-ExportFormat ExportFrame::outputFormat()
+BookFormat ExportFrame::outputFormat()
 {
-    return ui->OutputFormat->currentData().value<ExportFormat>();
+    return ui->OutputFormat->currentData().value<BookFormat>();
+}
+
+Converter ExportFrame::converter()
+{
+    return ui->converter->currentData().value<Converter>();
 }
 
 bool ExportFrame::getUseForHttp()
@@ -152,7 +259,10 @@ void ExportFrame::Save(ExportOptions *pExportOptions)
     pExportOptions->bAskPath = ui->askPath->isChecked();
     pExportOptions->bOriginalFileName = ui->originalFileName->isChecked();
     pExportOptions->sExportFileName = ui->ExportFileName->text().trimmed();
-    pExportOptions->format = ui->OutputFormat->currentData().value<ExportFormat>();
+    pExportOptions->format = ui->OutputFormat->currentData().value<BookFormat>();
+    auto varConverter = ui->converter->currentData();
+    pExportOptions->converter = varConverter.isValid() ? varConverter.value<Converter>() :Converter::none;
+
 #ifdef USE_HTTSERVER
     pExportOptions->bUseForHttp = ui->checkBoxUseForHttp->isChecked();
 #endif

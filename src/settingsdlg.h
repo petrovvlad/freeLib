@@ -105,7 +105,6 @@ private:
     QTreeWidgetItem *itemConversion;
 
     void LoadSettings();
-    void updateKindelegenWarring(int iExportOpton);
     void showConversionNameItem(int nIndex, bool bShow);
 
 public slots:
@@ -131,6 +130,7 @@ private slots:
     void onMoveDB(const QString &sPath);
     void onChangePage();
     void onExportFormatChanged();
+    void onConverterChanged();
 #ifdef USE_HTTSERVER
     void onUseForHttpChanged(int state);
     void onProxyTypeCurrentIndexChanged(int index);

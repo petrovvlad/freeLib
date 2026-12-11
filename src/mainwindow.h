@@ -54,7 +54,8 @@ private:
     QToolButton *btn_Hash;
     void selectLibrary(uint idOldLib, uint idCurrentLib);
     void libraryLoaded();
-    void UpdateExportMenu();
+    void updateExportMenu();
+    void updateExportMenuState();
     void FillAuthors();
     void fillSeries();
     void FillGenres();
@@ -113,7 +114,6 @@ protected:
     void CheckParent(QTreeWidgetItem* parent);
     void CheckChild(QTreeWidgetItem* parent);
 
-    void ExportBookListBtn(bool Enable);
     void FillLibrariesMenu();
     void SendMail(const ExportOptions &exportOptions);
     void SendToDevice(const ExportOptions &exportOptions);

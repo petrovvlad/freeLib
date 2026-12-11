@@ -13,6 +13,9 @@
 #include <QRandomGenerator>
 #endif
 
+using enum BookFormat;
+using enum Converter;
+
 #ifdef USE_QTKEYCHAIN
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <qt6keychain/keychain.h>
@@ -92,6 +95,55 @@ QByteArray Options::passwordToHash(const QString& password, const QByteArray &sa
     return derivedKey;
 }
 
+
+ExportOptions::ExportOptions()
+{
+
+}
+
+ExportOptions::ExportOptions(const QString &_sName, BookFormat _OtputFormat, Converter _converter, bool _bDefault)
+{
+    sName = _sName;
+    format = _OtputFormat;
+    converter = _converter;
+    bDefault = _bDefault;
+    sSendTo = u"device"_s;
+    nEmailServerPort = 25;
+    bPostprocessingCopy = false;
+    bOriginalFileName = false;
+    sExportFileName = sDefaultEexpFileName;
+    nEmailPause = 5;
+    nEmailConnectionType = 0;
+    bDropCaps = false;
+    bJoinSeries = false;
+    nHyphenate = 0;
+    nVignette = 0;
+    bUserCSS = false;
+    bSplitFile = true;
+    bBreakAfterCupture = true;
+    bAnnotation = false;
+    nFootNotes = 0;
+    bAskPath = true;
+    bTransliteration = false;
+    bRemovePersonal = false;
+    bRepairCover = true;
+    bMlToc = true;
+    nMaxCaptionLevel = 2;
+    bSeriesTranslit = false;
+    bAuthorTranslit = false;
+    bCreateCover = false;
+    bCreateCoverAlways = false;
+    bAddCoverLabel = false;
+    bUseForHttp = true;
+    nContentPlacement = 0;
+    vFontExportOptions.resize(1);
+    FontExportOptions *pFontExportOptions = &vFontExportOptions[0];
+    pFontExportOptions->bUse = true;
+    pFontExportOptions->nTag = 2;  //"Dropcaps"
+    pFontExportOptions->sFont = sDefaultDropcapsFont;
+    pFontExportOptions->nFontSize = 300;
+}
+
 void ExportOptions::Save(QSharedPointer<QSettings> pSettings, bool bSavePasswords)
 {
     pSettings->setValue(u"ExportName"_s, sName);
@@ -114,7 +166,8 @@ void ExportOptions::Save(QSharedPointer<QSettings> pSettings, bool bSavePassword
     pSettings->setValue(u"askPath"_s, bAskPath);
     pSettings->setValue(u"originalFileName"_s, bOriginalFileName);
     pSettings->setValue(u"ExportFileName"_s, sExportFileName);
-    pSettings->setValue(u"OutputFormat"_s, format);
+    pSettings->setValue(u"OutputFormat"_s, static_cast<quint32>(format));
+    pSettings->setValue(u"converter"_s, static_cast<quint32>(converter));
     pSettings->setValue(u"UseForHttpServer"_s, bUseForHttp);
     pSettings->setValue(u"dropcaps"_s, bDropCaps);
     pSettings->setValue(u"join_series"_s, bJoinSeries);
@@ -200,19 +253,58 @@ void ExportOptions::Load(QSharedPointer<QSettings> pSettings)
     sUserCSS = pSettings->value(u"UserCSStext"_s, u""_s).toString();
     bSplitFile = pSettings->value(u"split_file"_s, true).toBool();
     QVariant varOutputFormat = pSettings->value(u"OutputFormat"_s);
-    QString sFormat = varOutputFormat.toString();
-    if(sFormat == u"EPUB")
-        format = epub;
-    else if(sFormat == u"AZW3")
+    QVariant varConverter = pSettings->value(u"converter"_s);
+    format = varOutputFormat.value<BookFormat>();
+    converter = varConverter.value<Converter>();
+    //временный блок
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    if(sName.contains(u"EPUB"_s) && !(BookFormats(format)&(epub2|epub3)))
+        format = epub2;
+    else if(sName.contains(u"AZW") && !(BookFormats(format)&(azw3|azw8)) && (g::converterInstalled[kindlegen] || g::converterInstalled[fbc]))
         format = azw3;
-    else if(sFormat == u"MOBI")
+    else if(sName.contains(u"MOBI") && !(BookFormats(format)&(mobi|mobi7)) && g::converterInstalled[kindlegen])
         format = mobi;
-    else if(sFormat == u"MOBI7")
-        format = mobi7;
-    else if(sFormat == u"-")
+#else //QT_VERSION
+    if(sName.contains(u"EPUB"_s) && !(format&(epub2|epub3)))
+        format = epub2;
+    else if(sName.contains(u"AZW") && !(format&(azw3|azw8)) && (g::converterInstalled[kindlegen] || g::converterInstalled[fbc]))
+        format = azw3;
+    else if(sName.contains(u"MOBI") && !(format&(mobi|mobi7)) && g::converterInstalled[kindlegen])
+        format = mobi;
+#endif //QT_VERSION
+    //
+
+    if(varOutputFormat.isNull() || !g::stringFormat.contains(format)){
+        if(sName.contains(u"EPUB"_s))
+            format = epub2;
+        else if(sName.contains(u"AZW") && (g::converterInstalled[kindlegen] || g::converterInstalled[fbc]))
+            format = azw3;
+        else if(sName.contains(u"MOBI") && g::converterInstalled[kindlegen])
+            format = mobi;
+        else
+            format = asis;
+    }
+    if(varConverter.isNull() || !g::converterInstalled.contains(converter) || !g::converterInstalled.at(converter))
+        converter = none;
+
+    bool bOk = std::ranges::any_of(g::conversions, [&](const auto &entry){
+        const auto &[c,i,e] = entry;
+        return (converter == c) && g::converterInstalled.at(c) && e&format;
+    });
+    if(!bOk){
+        for(const auto &[c,i,e] :g::conversions){
+            if(g::converterInstalled.at(c) && e&format){
+                converter = c;
+                bOk = true;
+                break;
+            }
+        }
+    }
+    if(!bOk){
         format = asis;
-    else
-        format = varOutputFormat.value<ExportFormat>();
+        converter = none;
+    }
+
     bUseForHttp = pSettings->value(u"UseForHttpServer"_s, true).toBool();
     bBreakAfterCupture = pSettings->value(u"break_after_cupture"_s, true).toBool();
     bAnnotation = pSettings->value(u"annotation"_s, false).toBool();
@@ -251,48 +343,6 @@ void ExportOptions::Load(QSharedPointer<QSettings> pSettings)
     pSettings->endArray();
 }
 
-void ExportOptions::setDefault(const QString &_sName, ExportFormat _OtputFormat, bool _bDefault)
-{
-    sName = _sName;
-    format = _OtputFormat;
-    bDefault = _bDefault;
-    sSendTo = u"device"_s;
-    nEmailServerPort = 25;
-    bPostprocessingCopy = false;
-    bOriginalFileName = false;
-    sExportFileName = sDefaultEexpFileName;
-    nEmailPause = 5;
-    nEmailConnectionType = 0;
-    bDropCaps = false;
-    bJoinSeries = false;
-    nHyphenate = 0;
-    nVignette = 0;
-    bUserCSS = false;
-    bSplitFile = true;
-    bBreakAfterCupture = true;
-    bAnnotation = false;
-    nFootNotes = 0;
-    bAskPath = true;
-    bTransliteration = false;
-    bRemovePersonal = false;
-    bRepairCover = true;
-    bMlToc = true;
-    nMaxCaptionLevel = 2;
-    bSeriesTranslit = false;
-    bAuthorTranslit = false;
-    bCreateCover = false;
-    bCreateCoverAlways = false;
-    bAddCoverLabel = false;
-    bUseForHttp = true;
-    nContentPlacement = 0;
-    vFontExportOptions.resize(1);
-    FontExportOptions *pFontExportOptions = &vFontExportOptions[0];
-    pFontExportOptions->bUse = true;
-    pFontExportOptions->nTag = 2;  //"Dropcaps"
-    pFontExportOptions->sFont = sDefaultDropcapsFont;
-    pFontExportOptions->nFontSize = 300;
-}
-
 void Options::setDefault(){
     bShowDeleted = false;
     bUseTag = true;
@@ -308,6 +358,7 @@ void Options::setDefault(){
     bCloseDlgAfterExport = true;
     bUncheckAfterExport = true;
     bExtendedSymbols = false;
+    bGuiAsyncInfo = true;
 #ifdef USE_HTTSERVER
     bOpdsEnable = false;
     bOpdsShowCover = true;
@@ -343,12 +394,22 @@ void Options::setDefault(){
 void Options::setExportDefault()
 {
     vExportOptions.clear();
-    vExportOptions.resize(4);
+    vExportOptions.reserve(4);
 
-    vExportOptions[0].setDefault(QApplication::tr("Save as") + u" ..."_s, asis, true);
-    vExportOptions[1].setDefault(QApplication::tr("Save as") + u" MOBI"_s, mobi, false);
-    vExportOptions[2].setDefault(QApplication::tr("Save as") + u" EPUB"_s, epub, false);
-    vExportOptions[3].setDefault(QApplication::tr("Save as") + u" AZW3"_s, azw3, false);
+    vExportOptions.emplace_back(QApplication::tr("Save as is"), asis, none,  true);
+    BookFormats formatAdded;
+    BookFormats formatToAdd = epub2|azw3|pdf;
+    for(quint32 bit = 0; bit < 31u; ++bit){
+        BookFormat f = BookFormat(quint32{1} << bit);
+        if(!(formatToAdd&f) || formatAdded&f) continue;
+        for(auto &[c,i,e] :g::conversions){
+            if(e&f  && g::converterInstalled.at(c)){
+                vExportOptions.emplace_back(QApplication::tr("Save as ") + g::stringFormat.at(f).toUpper(), f, c, false);
+                formatAdded |= f;
+                break;
+            }
+        }
+    }
 }
 
 void Options::Load(QSharedPointer<QSettings> pSettings)
@@ -367,7 +428,7 @@ void Options::Load(QSharedPointer<QSettings> pSettings)
     bUncheckAfterExport = pSettings->value(u"uncheck_export"_s, true).toBool();
     bExtendedSymbols = pSettings->value(u"extended_symbols"_s, false).toBool();
 #if QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)
-    bGuiAsyncInfo = pSettings->value(u"ui.info.async"_s, false).toBool();
+    bGuiAsyncInfo = pSettings->value(u"ui.info.async"_s, true).toBool();
 #else
     bGuiAsyncInfo = false;
 #endif
@@ -454,7 +515,7 @@ void Options::Load(QSharedPointer<QSettings> pSettings)
 
     count = pSettings->beginReadArray(u"export"_s);
     vExportOptions.resize(count);
-    std::unordered_set<ExportFormat> httpFormats;
+    std::unordered_set<BookFormat> httpFormats;
     for(int i=0; i<count; i++)
     {
         pSettings->setArrayIndex(i);

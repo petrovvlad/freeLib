@@ -12,6 +12,8 @@
 #include "filelineedit.h"
 #include "qarchive.h"
 
+using enum BookFormat;
+using enum Converter;
 
 SettingsDlg::SettingsDlg(QWidget *parent) :
     QDialog(parent),
@@ -132,7 +134,7 @@ SettingsDlg::SettingsDlg(QWidget *parent) :
     item->setText(0, tr("Export"));
     item->setData(0, Qt::UserRole, 1);
     itemConversion = new QTreeWidgetItem(item);
-    itemConversion->setText(0, tr("fb2 to MOBI/AZW3/EPUB conversion"));
+    itemConversion->setText(0, tr("Conversion"));
     itemConversion->setData(0, Qt::UserRole, 2);
 #ifdef USE_HTTSERVER
     item = new QTreeWidgetItem(ui->treeWidget);
@@ -302,16 +304,19 @@ void SettingsDlg::LoadSettings()
         frame->Load(pExportOptions);
         ui->ExportName->addItem(pExportOptions->sName, pExportOptions->bDefault);
         auto format = pExportOptions->format;
+        auto converter = pExportOptions->converter;
         ui->ConversionName->addItem(pExportOptions->sName, i);
-        if(format != epub && format != azw3 && format != mobi && format != mobi7)
-        {
-            showConversionNameItem(i, false);
-        }
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        showConversionNameItem(i, (converter & (kindlegen | freeLib)) && (format & (epub2 | azw3 | mobi | mobi7)) );
+#else // QT_VERSION
+        showConversionNameItem(i, (Converters(converter) & (kindlegen | freeLib)) &&  (BookFormats(format) & (epub2 | azw3 | mobi | mobi7)));
+#endif // QT_VERSION
 
         if(pExportOptions->bDefault)
             iDefault = i;
         connect(this, &SettingsDlg::NeedUpdateTools, frame, [=](){frame->UpdateToolComboBox();});
         connect(frame, &ExportFrame::OutputFormatChanged, this, &SettingsDlg::onExportFormatChanged);
+        connect(frame, &ExportFrame::ConverterChanged, this, &SettingsDlg::onConverterChanged);
 #ifdef USE_HTTSERVER
         connect(frame, &ExportFrame::UseForHttpChanged, this, &SettingsDlg::onUseForHttpChanged);
 #endif
@@ -324,7 +329,6 @@ void SettingsDlg::LoadSettings()
     }
     ui->DelExport->setEnabled(count > 1);
     ui->ExportName->setCurrentIndex(iDefault);
-    updateKindelegenWarring(iDefault);
 #ifdef USE_HTTSERVER
     onExportFormatChanged();
 #endif
@@ -342,19 +346,6 @@ void SettingsDlg::LoadSettings()
     font = QFont(options_.sAnnotationFontFamaly);
     ui->annotationFontComboBox->setCurrentFont(font);
     ui->annotationFontSpinBox->setValue(options_.nAnnotationFontSize);
-}
-
-void SettingsDlg::updateKindelegenWarring(int iExportOpton)
-{
-    if( iExportOpton >= 0 && iExportOpton < options_.vExportOptions.size() )
-    {
-        const ExportOptions *pExportOptions = &options_.vExportOptions.at(iExportOpton);
-        bool bKindlgenLableVisible = !kindlegenInstalled() &&
-                                     (pExportOptions->format == mobi ||
-                                      pExportOptions->format == azw3 ||
-                                      pExportOptions->format == mobi7);
-        ui->label_kindlegen->setVisible(bKindlgenLableVisible);
-    }
 }
 
 #ifdef USE_HTTSERVER
@@ -615,8 +606,7 @@ void SettingsDlg::DelApp()
 
 void SettingsDlg::onAddExport()
 {
-    ExportOptions exportOptions;
-    exportOptions.setDefault(tr("Send to ..."), asis, false);
+    ExportOptions exportOptions(tr("Send to ..."), asis, none, false);
 #ifdef USE_HTTSERVER
     bool bUseForHttp = true;
     for(int i=0; i<ui->stackedWidget->count(); i++){
@@ -636,6 +626,7 @@ void SettingsDlg::onAddExport()
     frame->Load(&exportOptions);
     connect(this, &SettingsDlg::NeedUpdateTools, frame, [=](){frame->UpdateToolComboBox();});
     connect(frame, &ExportFrame::OutputFormatChanged, this, &SettingsDlg::onExportFormatChanged);
+    connect(frame, &ExportFrame::ConverterChanged, this, &SettingsDlg::onConverterChanged);
 #ifdef USE_HTTSERVER
     connect(frame, &ExportFrame::UseForHttpChanged, this, &SettingsDlg::onUseForHttpChanged);
 #endif
@@ -673,14 +664,19 @@ void SettingsDlg::onDelExport()
 
 void SettingsDlg::onExportNameCurrentIndexChanged(int index)
 {
-    updateKindelegenWarring(index);
     ui->stackedWidget->setCurrentIndex(index);
     ui->stackedWidgetConversion->setCurrentIndex(index);
     ui->DefaultExport->setChecked(ui->ExportName->currentData().toBool());
 
     auto currentFrame = qobject_cast<ExportFrame*>(ui->stackedWidget->currentWidget());
     auto currentFormat = currentFrame->outputFormat();
-    itemConversion->setDisabled(currentFormat != epub && currentFormat!=azw3 && currentFormat !=mobi && currentFormat !=mobi7);
+    auto converter = currentFrame->converter();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool bConversion  = (converter == freeLib || converter == kindlegen) && (currentFormat & (epub2 | azw3 | mobi | mobi7));
+#else // QT_VERSION
+    bool bConversion  = (converter == freeLib || converter == kindlegen) && (BookFormats(currentFormat) & (epub2 | azw3 | mobi | mobi7));
+#endif // QT_VERSION
+    itemConversion->setDisabled(!bConversion);
 
     ui->ExportName->blockSignals(true);
     ui->ExportName->setCurrentIndex(index);
@@ -695,13 +691,18 @@ void SettingsDlg::onExportFormatChanged()
     auto currentFrame = qobject_cast<ExportFrame*>(ui->stackedWidget->currentWidget());
     auto index = ui->stackedWidget->currentIndex();
     auto currentFormat = currentFrame->outputFormat();
-    bool bConversion  = currentFormat == epub || currentFormat == azw3 || currentFormat ==mobi || currentFormat == mobi7;
+    auto converter = currentFrame->converter();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool bConversion  = (converter & (kindlegen | freeLib)) && (currentFormat & (epub2 | azw3 | mobi | mobi7));
+#else // QT_VERSION
+    bool bConversion  = (Converters(converter) & (kindlegen | freeLib)) && (BookFormats(currentFormat) & (epub2 | azw3 | mobi | mobi7));
+#endif // QT_VERSION
     itemConversion->setDisabled(!bConversion);
     showConversionNameItem(index, bConversion);
 
 #ifdef USE_HTTSERVER
     bool bCurrentUseHttp = currentFrame->getUseForHttp();
-    std::unordered_map<ExportFormat, uint> formatCount;
+    std::unordered_map<BookFormat, uint> formatCount;
     for(int i=0; i<ui->stackedWidget->count(); i++){
         auto frame = qobject_cast<ExportFrame*>(ui->stackedWidget->widget(i));
         auto format = frame->outputFormat();
@@ -716,6 +717,21 @@ void SettingsDlg::onExportFormatChanged()
 #endif
 }
 
+void SettingsDlg::onConverterChanged()
+{
+    auto currentFrame = qobject_cast<ExportFrame*>(ui->stackedWidget->currentWidget());
+    auto index = ui->stackedWidget->currentIndex();
+    auto currentFormat = currentFrame->outputFormat();
+    auto converter = currentFrame->converter();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    bool bConversion  = (converter & (kindlegen | freeLib)) && (currentFormat & (epub2 | azw3 | mobi | mobi7));
+#else // QT_VERSION
+    bool bConversion  = (Converters(converter) & (kindlegen | freeLib)) && (BookFormats(currentFormat) & (epub2 | azw3 | mobi | mobi7));
+#endif // QT_VERSION
+    itemConversion->setDisabled(!bConversion);
+    showConversionNameItem(index, bConversion);
+}
+
 void SettingsDlg::onChangeConversionFrameTab(int index)
 {
     emit ChangingConversionFrameTab(index);
@@ -728,8 +744,10 @@ void SettingsDlg::onDefaultExportChanged(Qt::CheckState state)
 #endif
 {
     bool bChecked = (state == Qt::Checked);
-    for(int i=0; i<ui->ExportName->count(); i++)
-        ui->ExportName->setItemData(i, false);
+    if(bChecked){
+        for(int i=0; i<ui->ExportName->count(); i++)
+            ui->ExportName->setItemData(i, false);
+    }
     ui->ExportName->setItemData(ui->ExportName->currentIndex(), bChecked);
 }
 
@@ -745,6 +763,9 @@ void SettingsDlg::onUseSystemFontsChanged(int state)
     ui->labelAnnotationFont->setEnabled(bUnchecked);
     ui->annotationFontComboBox->setEnabled(bUnchecked);
     ui->annotationFontSpinBox->setEnabled(bUnchecked);
+    ui->labelBookInfoFont->setEnabled(bUnchecked);
+    ui->BookInfoComboBox->setEnabled(bUnchecked);
+    ui->bookInfoSpinBox->setEnabled(bUnchecked);
 
     QFont newFont = QGuiApplication::font();
     if(bUnchecked){
@@ -757,6 +778,11 @@ void SettingsDlg::onUseSystemFontsChanged(int state)
         newFont.setPointSize(ui->listFontSpinBox->value());
     }
     emit ChangeListFont(newFont);
+    if(bUnchecked){
+        newFont.setFamily(ui->BookInfoComboBox->currentFont().family());
+        newFont.setPointSize(ui->bookInfoSpinBox->value());
+    }
+    emit ChangeBookInfoFont(newFont);
     if(bUnchecked){
         newFont.setFamily(ui->annotationFontComboBox->currentFont().family());
         newFont.setPointSize(ui->annotationFontSpinBox->value());

@@ -381,8 +381,33 @@ void setLocale(const QString &sLocale)
 
 bool kindlegenInstalled()
 {
-    QString kindlegenPath = QStandardPaths::findExecutable(u"kindlegen"_s);
-    return !kindlegenPath.isEmpty();
+    QString sKindlegenPath = QStandardPaths::findExecutable(u"kindlegen"_s);
+    return !sKindlegenPath.isEmpty();
+}
+
+bool fbcInstalled()
+{
+    const QString fbcPath = QStandardPaths::findExecutable(u"fbc"_s);
+    if (fbcPath.isEmpty())
+        return false;
+
+    QProcess process;
+    process.setProgram(fbcPath);
+    process.setArguments({u"--help"_s});
+    process.start();
+
+    if (!process.waitForFinished(2000)) {
+        process.kill();
+        return false;
+    }
+
+    const QString output = QString::fromLocal8Bit(
+                               process.readAllStandardOutput() + process.readAllStandardError()
+                               ).toLower();
+
+    return output.contains("fiction book") ||
+           output.contains("conversion engine for fiction book") ||
+           (output.contains("fb2") && output.contains("convert"));
 }
 
 bool localeStringCompare(const QString &str1, const QString &str2)
@@ -429,4 +454,3 @@ QIcon themedIcon(const QString &sIcon)
     QPixmap pixmap = renderSvg(svgRenderer, palette.color(QPalette::Window).lightness() < 128);
     return QIcon(pixmap);
 }
-

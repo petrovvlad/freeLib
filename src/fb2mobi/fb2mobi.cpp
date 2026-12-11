@@ -14,6 +14,8 @@
 #include "config-freelib.h"
 #include "utilites.h"
 
+using enum BookFormat;
+
 fb2mobi::fb2mobi(const ExportOptions *pExportOptions, uint idLib)
 {
     pExportOptions_ = pExportOptions;
@@ -665,7 +667,7 @@ void fb2mobi::parse_format(const QDomNode &elem, QString tag , QString css, QStr
         str = u"<"_s + tag;
         if(!css.isEmpty())
             str += u" class=\"%1\""_s.arg(css);
-        if(pExportOptions_->nFootNotes==3 && tag.toLower() == u"a" && outputFormat_ == epub)
+        if(pExportOptions_->nFootNotes==3 && tag.toLower() == u"a" && outputFormat_ == epub2)
         {
             str += u" epub:type=\"noteref\""_s;
         }
@@ -1329,14 +1331,14 @@ void fb2mobi::generate_html(QFile *file)
             QString title = notes[0].isEmpty() ?u"^"_s :notes[0];
             if(pExportOptions_->nFootNotes == 3)
             {
-                if(outputFormat_ == epub)
+                if(outputFormat_ == epub2)
                     *str += u"<div epub:type=\"footnote\" id=\"%1\">"_s.arg(id);
                 else
                     *str += u"<div id=\"%1\"><div class=\"titlenotes\"><a href=\"%2\">[%3] </a></div>"_s.arg(id, href, title);
             }
             else
             {
-                if(outputFormat_ == epub)
+                if(outputFormat_ == epub2)
                     *str += u"<div class=\"titlenotes\" id=\"%1\"><a href=\"%2\">[%3] </a></div>"_s.arg(id, href, title);
                 else
                     *str += u"<div class=\"titlenotes\" id=\"%1\">%2</div>"_s.arg(id, title);
@@ -1473,12 +1475,12 @@ QString fb2mobi::convert(uint idBook)
 {
     idBook_ = idBook;
 
-    sTmpDir_ = QStandardPaths::writableLocation(QStandardPaths::TempLocation) % u"/freeLib/"_s % QString::number(idBook);
+    sTmpDir_ = QDir::tempPath() % u"/freeLib/"_s % QString::number(idBook);
     QDir dir(sTmpDir_ + u"/OEBPS"_s);
     dir.removeRecursively();
     dir.mkpath(sTmpDir_ + u"/OEBPS"_s);
     QBuffer outbuff;
-    outputFormat_ = epub;
+    outputFormat_ = epub2;
     auto &book = g::libs[idLib_].books[idBook];
     if(book.sFormat != u"fb2")
         return u""_s;
@@ -1608,7 +1610,7 @@ QString fb2mobi::convert(const std::vector<QString> &files, uint idBook)
     idBook_ = idBook;
     outputFormat_ = pExportOptions_->format;
     QString sOutFile;
-    sTmpDir_ = QStandardPaths::writableLocation(QStandardPaths::TempLocation) % u"/freeLib/"_s % QString::number(idBook);
+    sTmpDir_ = QDir::tempPath() % u"/freeLib/"_s % QString::number(idBook);
     if(files.size() == 1)
     {
         fb2file.setFile(files.at(0));
@@ -1876,7 +1878,7 @@ QString fb2mobi::convert(const std::vector<QString> &files, uint idBook)
         }
     }
 
-    if(!sFileCover_.isEmpty() && pExportOptions_->format == epub){
+    if(!sFileCover_.isEmpty() && pExportOptions_->format == epub2){
         QString sWidth = QString::number(width);
         QString sHeight = QString::number(height);
 
@@ -1966,7 +1968,7 @@ QString fb2mobi::convert(const std::vector<QString> &files, uint idBook)
     case mobi7:
         sOutFile = GenerateMOBI7(sOutFile);
         break;
-    case epub:
+    case epub2:
     {
         if(QDir(sTmpDir_ + u"/OEBPS/pic"_s).entryList(QStringList(), QDir::Files).count() == 0)
         {
@@ -1992,10 +1994,10 @@ QString fb2mobi::convert(const std::vector<QString> &files, uint idBook)
             LogWarning << "Error open file:" << container_file;
 
 
-        sOutFile = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + u"/freeLib/book.epub"_s;
+        sOutFile = QDir::tempPath() + u"/freeLib/book.epub"_s;
         QArchive arc(sOutFile, QArchive::Mode::create);
         arc.writeFile(sMimeFile, u"mimetype"_s, QArchive::Method::Copy, 0);
-        QFile(sMimeFile).remove();
+        QFile::remove(sMimeFile);
         arc.writeDir(sTmpDir_);
     }
         break;
@@ -2025,7 +2027,7 @@ QString fb2mobi::convert(const std::vector<QString> &files, uint idBook)
     }
     if(sOutFile.startsWith(sTmpDir_)){
         QFileInfo fi(sOutFile);
-        sOutFile = QStandardPaths::writableLocation(QStandardPaths::TempLocation) % u"/freeLib/"_s % fi.fileName();
+        sOutFile = QDir::tempPath() % u"/freeLib/"_s % fi.fileName();
         QFile(fi.absoluteFilePath()).rename(sOutFile);
     }
     QDir(sTmpDir_).removeRecursively();

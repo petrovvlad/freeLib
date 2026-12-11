@@ -412,315 +412,148 @@ Kernel: %3 %4</source>
         <translation>Параметры экспорта</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="57"/>
+        <location filename="exportframe.ui" line="109"/>
         <source>Convert to:</source>
         <oldsource>Con&amp;vert to:</oldsource>
         <translation>Конвертировать в:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="71"/>
+        <location filename="exportframe.ui" line="119"/>
         <source>Use profile for OPDS/Web server</source>
         <translation>Использовать профиль для OPDS/Web сервера</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="85"/>
+        <location filename="exportframe.ui" line="94"/>
         <source>nothing</source>
         <translation>ничего не делать</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="114"/>
+        <location filename="exportframe.ui" line="131"/>
         <source>Send to de&amp;vice</source>
         <oldsource>Send to device</oldsource>
         <translation>Отправить на устройство</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="124"/>
+        <location filename="exportframe.ui" line="141"/>
         <source>Send &amp;to e-mail</source>
         <oldsource>Se&amp;nd to e-mail</oldsource>
         <translation>Отправка на E-mail</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="180"/>
+        <location filename="exportframe.ui" line="197"/>
         <source>Use postprocessing for copy</source>
         <translation>Использовать утилиту постобработки для копирования</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="187"/>
+        <location filename="exportframe.ui" line="204"/>
         <source>Ask path before export</source>
         <translation>Спрашивать перед отправкой</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="194"/>
+        <location filename="exportframe.ui" line="211"/>
         <source>Path:</source>
         <translation>Путь:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="204"/>
+        <location filename="exportframe.ui" line="228"/>
         <source>Use original file name</source>
         <translation>Сохранять исходые имена файлов</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="211"/>
+        <location filename="exportframe.ui" line="235"/>
         <source>File name:</source>
         <translation>Формат имени файла:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="247"/>
+        <location filename="exportframe.ui" line="271"/>
         <source>transliteration</source>
         <translation>транслитерация</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="299"/>
+        <location filename="exportframe.ui" line="323"/>
         <source>From:</source>
         <translation>От:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="316"/>
-        <location filename="exportframe.ui" line="475"/>
+        <location filename="exportframe.ui" line="340"/>
+        <location filename="exportframe.ui" line="499"/>
         <source>e-mail</source>
         <translation>адрес</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="306"/>
+        <location filename="exportframe.ui" line="330"/>
         <source>To:</source>
         <translation>Кому:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="323"/>
+        <location filename="exportframe.ui" line="57"/>
+        <source>Converter</source>
+        <translation>Конвертер</translation>
+    </message>
+    <message>
+        <location filename="exportframe.ui" line="221"/>
+        <source>Select device directory</source>
+        <translation type="unfinished">Выбрать директорию устройства</translation>
+    </message>
+    <message>
+        <location filename="exportframe.ui" line="347"/>
         <source>Subject:</source>
         <translation>Тема:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="343"/>
+        <location filename="exportframe.ui" line="367"/>
         <source>Server:</source>
         <translation>Сервер:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="355"/>
+        <location filename="exportframe.ui" line="379"/>
         <source>server address</source>
         <translation>адрес сервера</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="364"/>
+        <location filename="exportframe.ui" line="388"/>
         <source>Type:</source>
         <translation>Защита соединения:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="390"/>
+        <location filename="exportframe.ui" line="414"/>
         <source>Port:</source>
         <translation>Порт:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="403"/>
+        <location filename="exportframe.ui" line="427"/>
         <source>port</source>
         <translation>порт</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="414"/>
+        <location filename="exportframe.ui" line="438"/>
         <source>User:</source>
         <translation>Пользователь:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="426"/>
+        <location filename="exportframe.ui" line="450"/>
         <source>user name</source>
         <translation>имя пользователя</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="435"/>
+        <location filename="exportframe.ui" line="459"/>
         <source>Password:</source>
         <translation>Пароль:</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="451"/>
+        <location filename="exportframe.ui" line="475"/>
         <source>password</source>
         <translation>пароль</translation>
     </message>
     <message>
-        <location filename="exportframe.ui" line="462"/>
+        <location filename="exportframe.ui" line="486"/>
         <source>Pause:</source>
-        <translation>Пауза:</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>fb2 to MOBI/AZW3/EPUB conversion</source>
-        <oldsource>fb2 to MOBI/EPUB conversion</oldsource>
-        <translation type="vanished">Конвертация из fb2 в MOBI/AZW3/EPUB</translation>
-    </message>
-    <message>
-        <source>Title and cover</source>
-        <translation type="vanished">Заголовок и обложка книги</translation>
-    </message>
-    <message>
-        <source>Author string:</source>
-        <translation type="vanished">Формат имени автора:</translation>
-    </message>
-    <message>
-        <source>Transliteration</source>
-        <translation type="vanished">Транслитерация</translation>
-    </message>
-    <message>
-        <source>Book title:</source>
-        <translation type="vanished">Формат названия книги:</translation>
-    </message>
-    <message>
-        <source>Add additional label to existing cover</source>
-        <oldsource>Add additional label to existen cover</oldsource>
-        <translation type="vanished">Добавлять текст на существующую обложку</translation>
-    </message>
-    <message>
-        <source>Additional label for existing cover:</source>
-        <oldsource>Additional label for existen cover:</oldsource>
-        <translation type="vanished">Шаблон текста для существующей обложки:</translation>
-    </message>
-    <message>
-        <source>Style</source>
-        <translation type="vanished">Стиль</translation>
-    </message>
-    <message>
-        <source>popup</source>
-        <translation type="vanished">всплывающие</translation>
-    </message>
-    <message>
-        <source>Insert dropcaps</source>
-        <translation type="vanished">Использовать буквицу</translation>
-    </message>
-    <message>
-        <source>Insert content at the beginning of the book</source>
-        <translation type="vanished">Содержание в начале книги</translation>
-    </message>
-    <message>
-        <source>Maximum caption level:</source>
-        <translation type="vanished">Максимальное количество уровеней заголовков:</translation>
-    </message>
-    <message>
-        <source>Repair cover</source>
-        <translation type="vanished">Исправлять размер обложки</translation>
-    </message>
-    <message>
-        <source>Use multi-level table of contents</source>
-        <translation type="vanished">Генерировать многоуровневое содержание</translation>
-    </message>
-    <message>
-        <source>Hyphenate:</source>
-        <translation type="vanished">Переносы:</translation>
-    </message>
-    <message>
-        <location filename="exportframe.ui" line="64"/>
+        <location filename="exportframe.ui" line="102"/>
         <source>Postprocessing:</source>
         <translation>Постобработка:</translation>
-    </message>
-    <message>
-        <source>Always create cover</source>
-        <translation type="vanished">Перезаписывать существующую обложку</translation>
-    </message>
-    <message>
-        <source>Vignette:</source>
-        <translation type="vanished">Виньетки:</translation>
-    </message>
-    <message>
-        <source>Show footnotes:</source>
-        <oldsource>S&amp;how footnotes:</oldsource>
-        <translation type="vanished">Показывать ссылки:</translation>
-    </message>
-    <message>
-        <source>no</source>
-        <translation type="vanished">нет</translation>
-    </message>
-    <message>
-        <source>soft</source>
-        <translation type="vanished">мягкий</translation>
-    </message>
-    <message>
-        <source>children</source>
-        <translation type="vanished">для детей</translation>
-    </message>
-    <message>
-        <source>image</source>
-        <translation type="vanished">изображение</translation>
-    </message>
-    <message>
-        <source>text</source>
-        <translation type="vanished">текст</translation>
-    </message>
-    <message>
-        <source>Page break between chapters</source>
-        <translation type="vanished">Каждая глава с новой страницы</translation>
-    </message>
-    <message>
-        <source>Content:</source>
-        <translation type="vanished">Содержание:</translation>
-    </message>
-    <message>
-        <source>no content</source>
-        <translation type="vanished">без содержания</translation>
-    </message>
-    <message>
-        <source>at the beginning of the book</source>
-        <translation type="vanished">в начале книги</translation>
-    </message>
-    <message>
-        <source>User CSS</source>
-        <translation type="vanished">Пользовательский CSS</translation>
-    </message>
-    <message>
-        <source>Load default CSS</source>
-        <translation type="vanished">Загрузить оригинальный CSS</translation>
-    </message>
-    <message>
-        <source>Don&apos;t add annotation</source>
-        <translation type="vanished">Не добавлять аннотацию</translation>
-    </message>
-    <message>
-        <source>at the end of the book</source>
-        <translation type="vanished">в конце книги</translation>
-    </message>
-    <message>
-        <source>in text</source>
-        <translation type="vanished">в тексте</translation>
-    </message>
-    <message>
-        <source>after paragraph</source>
-        <translation type="vanished">после абзаца</translation>
-    </message>
-    <message>
-        <source>Fonts</source>
-        <translation type="vanished">Шрифты</translation>
-    </message>
-    <message>
-        <source>Advanced</source>
-        <translation type="vanished">Дополнительные настройки</translation>
-    </message>
-    <message>
-        <source>Split into files by chapters</source>
-        <translation type="vanished">Разбить на файлы по главам</translation>
-    </message>
-    <message>
-        <source>Join a series to single book</source>
-        <translation type="vanished">Объединять книги серии в одну книгу</translation>
-    </message>
-    <message>
-        <source>Remove &apos;Personal&apos; tag (AZW3 only)</source>
-        <translation type="vanished">Удалять надпись &apos;Personal&apos; (только для AZW3)</translation>
-    </message>
-    <message>
-        <source>Create cover if not exists</source>
-        <translation type="vanished">Создать обложку в случае ее отсутствия</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation type="vanished">Добавить</translation>
-    </message>
-    <message>
-        <location filename="exportframe.cpp" line="203"/>
-        <source>Select device directory</source>
-        <translation>Выбрать директорию устройства</translation>
-    </message>
-    <message>
-        <source>Load CSS</source>
-        <translation type="vanished">Загрузка CSS</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to load default CSS?</source>
-        <translation type="vanished">Вы уверены, что хотите заменить пользовательский CSS на оригинальный?</translation>
     </message>
 </context>
 <context>
@@ -838,7 +671,7 @@ Kernel: %3 %4</source>
     </message>
     <message>
         <location filename="librariesdlg.ui" line="92"/>
-        <location filename="main.cpp" line="222"/>
+        <location filename="main.cpp" line="258"/>
         <source>OPDS 2.0 server</source>
         <translation>OPDS 2.0 сервер</translation>
     </message>
@@ -849,167 +682,139 @@ Kernel: %3 %4</source>
         <translation>Директория с книгами:</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="183"/>
-        <location filename="main.cpp" line="220"/>
+        <location filename="librariesdlg.ui" line="128"/>
+        <source>Library (*.inpx)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="librariesdlg.ui" line="206"/>
+        <location filename="main.cpp" line="256"/>
         <source>OPDS server</source>
         <translation>OPDS сервер</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="217"/>
+        <location filename="librariesdlg.ui" line="240"/>
         <source>Add &amp;new</source>
         <translation>Добавить новые книги</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="231"/>
+        <location filename="librariesdlg.ui" line="254"/>
         <source>&amp;Recreate library</source>
         <translation>Пересоздать библиотеку</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="136"/>
+        <location filename="librariesdlg.ui" line="159"/>
         <source>Add new library</source>
         <translation>Добавить библиотеку</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="152"/>
+        <location filename="librariesdlg.ui" line="175"/>
         <source>Delete current library</source>
         <translation>Удалить текущую библиотеку</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="288"/>
-        <location filename="main.cpp" line="325"/>
+        <location filename="librariesdlg.cpp" line="260"/>
+        <location filename="main.cpp" line="361"/>
         <source>Delete library </source>
         <translation>Удалить библиотеку </translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="211"/>
+        <location filename="librariesdlg.ui" line="234"/>
         <source>Update type</source>
         <translation>Способ обновления</translation>
     </message>
     <message>
-        <source>Add new</source>
-        <translation type="vanished">Добавить новые книги</translation>
-    </message>
-    <message>
-        <location filename="librariesdlg.ui" line="224"/>
+        <location filename="librariesdlg.ui" line="247"/>
         <source>Dele&amp;te old and add new</source>
         <oldsource>Delete old and add new</oldsource>
         <translation>Удалить несуществующие и добавить новые книги</translation>
     </message>
     <message>
-        <source>Recreate library</source>
-        <translation type="vanished">Пересоздать библиотеку</translation>
-    </message>
-    <message>
-        <location filename="librariesdlg.ui" line="247"/>
+        <location filename="librariesdlg.ui" line="270"/>
         <source>import first author only</source>
         <oldsource>Authors import</oldsource>
         <translation>импортировать только первого автора</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="254"/>
+        <location filename="librariesdlg.ui" line="277"/>
         <source>don&apos;t add deleted books</source>
         <translation>не добавлять удаленные книги</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="321"/>
+        <location filename="librariesdlg.ui" line="344"/>
         <source>Add books…</source>
         <translation>Добавить книги…</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="334"/>
+        <location filename="librariesdlg.ui" line="357"/>
         <source>Export</source>
         <translation>Экспорт</translation>
     </message>
     <message>
-        <source>Name composition</source>
-        <translation type="vanished">Состав имени</translation>
-    </message>
-    <message>
-        <source>surname</source>
-        <translation type="vanished">фамилия</translation>
-    </message>
-    <message>
-        <source>name</source>
-        <translation type="vanished">имя</translation>
-    </message>
-    <message>
-        <source>patronymic</source>
-        <translation type="vanished">отчество</translation>
-    </message>
-    <message>
-        <location filename="librariesdlg.ui" line="347"/>
+        <location filename="librariesdlg.ui" line="370"/>
         <source>Update</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="373"/>
+        <location filename="librariesdlg.ui" line="396"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="111"/>
+        <location filename="librariesdlg.ui" line="131"/>
         <source>Add library</source>
         <translation>Добавить библиотеку</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="111"/>
-        <source>Library</source>
-        <translation>Библиотеки</translation>
-    </message>
-    <message>
-        <location filename="librariesdlg.cpp" line="134"/>
+        <location filename="librariesdlg.ui" line="118"/>
         <source>Select books directory</source>
         <translation>Директория с книгами</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="395"/>
+        <location filename="librariesdlg.cpp" line="369"/>
         <source>Select books to add</source>
         <translation>Выберите книги</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="396"/>
+        <location filename="librariesdlg.cpp" line="370"/>
         <source>Books</source>
         <translation>Книги</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="82"/>
-        <location filename="librariesdlg.cpp" line="117"/>
-        <location filename="main.cpp" line="290"/>
+        <location filename="librariesdlg.cpp" line="65"/>
+        <location filename="librariesdlg.cpp" line="90"/>
+        <location filename="main.cpp" line="327"/>
         <source>new</source>
         <translation>новая</translation>
     </message>
     <message>
-        <location filename="librariesdlg.ui" line="354"/>
+        <location filename="librariesdlg.ui" line="377"/>
         <source>Break</source>
         <translation>Прервать</translation>
     </message>
     <message>
-        <source>Update library</source>
-        <translation type="vanished">Обновление библиотеки</translation>
-    </message>
-    <message>
-        <location filename="librariesdlg.cpp" line="288"/>
+        <location filename="librariesdlg.cpp" line="259"/>
         <source>Delete library</source>
         <translation>Удаление библиотеки</translation>
     </message>
     <message>
         <location filename="librariesdlg.ui" line="85"/>
-        <location filename="main.cpp" line="224"/>
+        <location filename="main.cpp" line="260"/>
         <source>Web server</source>
         <translation>Web сервер</translation>
     </message>
     <message>
-        <location filename="main.cpp" line="356"/>
+        <location filename="main.cpp" line="392"/>
         <source>Ending</source>
         <translation>Конец</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="385"/>
+        <location filename="librariesdlg.cpp" line="359"/>
         <source>Select destination directory</source>
         <translation>Выберите директорию</translation>
     </message>
     <message>
-        <location filename="librariesdlg.cpp" line="97"/>
+        <location filename="librariesdlg.cpp" line="80"/>
         <source>Books adds:</source>
         <translation>Добавлено книг:</translation>
     </message>
@@ -1023,41 +828,31 @@ Kernel: %3 %4</source>
         <translation>Автор:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="988"/>
-        <location filename="mainwindow.cpp" line="2073"/>
+        <location filename="mainwindow.ui" line="978"/>
+        <location filename="mainwindow.cpp" line="2007"/>
         <source>Genre</source>
         <oldsource>Janre</oldsource>
         <translation>Жанр</translation>
     </message>
     <message>
         <location filename="mainwindow.ui" line="127"/>
-        <location filename="mainwindow.cpp" line="2043"/>
+        <location filename="mainwindow.cpp" line="1977"/>
         <source>Series</source>
         <translation>Серии</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="37"/>
-        <source>B</source>
-        <translation>Б</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.ui" line="441"/>
         <source>Language:</source>
         <oldsource>Language</oldsource>
-        <translation>Язык книг:</translation>
+        <translation type="vanished">Язык книг:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="518"/>
+        <location filename="mainwindow.ui" line="508"/>
         <source>Books found</source>
         <oldsource>Find books</oldsource>
         <translation>Найдено книг</translation>
     </message>
     <message>
-        <source>Check/uncheck books</source>
-        <translation type="vanished">Отметить/снять отметки с книг</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.ui" line="769"/>
+        <location filename="mainwindow.ui" line="759"/>
         <source>Book language:</source>
         <translation>Язык книг:</translation>
     </message>
@@ -1067,66 +862,46 @@ Kernel: %3 %4</source>
         <translation type="vanished">Тег:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1052"/>
+        <location filename="mainwindow.ui" line="1042"/>
         <source>Lib&amp;rary</source>
         <oldsource>Library</oldsource>
         <translation>Библиотека</translation>
     </message>
     <message>
-        <source>Add books…</source>
-        <translation type="vanished">Добавить книги…</translation>
-    </message>
-    <message>
-        <source>Statistics</source>
-        <translation type="vanished">Статистика</translation>
-    </message>
-    <message>
-        <source>Preference</source>
-        <translation type="vanished">Настройки</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.ui" line="956"/>
-        <location filename="mainwindow.cpp" line="2049"/>
+        <location filename="mainwindow.ui" line="946"/>
+        <location filename="mainwindow.cpp" line="1983"/>
         <source>No.</source>
         <translation>№</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="946"/>
-        <location filename="mainwindow.cpp" line="2037"/>
+        <location filename="mainwindow.ui" line="936"/>
+        <location filename="mainwindow.cpp" line="1971"/>
         <source>Author</source>
         <translation>Автор</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="951"/>
+        <location filename="mainwindow.ui" line="941"/>
         <source>Serial</source>
         <translation>Серия</translation>
     </message>
     <message>
-        <source>About</source>
-        <translation type="vanished">О программе</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.ui" line="1112"/>
+        <location filename="mainwindow.ui" line="1102"/>
         <source>Move to author</source>
         <translation>Перейти к автору</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="2990"/>
-        <location filename="mainwindow.cpp" line="2992"/>
+        <location filename="mainwindow.cpp" line="2951"/>
+        <location filename="mainwindow.cpp" line="2953"/>
         <source>Quit</source>
         <translation>Выход</translation>
     </message>
     <message>
-        <source>Minimize window</source>
-        <translation type="vanished">Свернуть окно</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="2984"/>
+        <location filename="mainwindow.cpp" line="2945"/>
         <source>Minimize</source>
         <translation>Свернуть</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="2986"/>
+        <location filename="mainwindow.cpp" line="2947"/>
         <source>Open freeLib</source>
         <translation>Открыть freeLib</translation>
     </message>
@@ -1145,10 +920,6 @@ Kernel: %3 %4</source>
         <location filename="mainwindow.ui" line="222"/>
         <source>Search</source>
         <translation>Поиск</translation>
-    </message>
-    <message>
-        <source>Name:</source>
-        <translation type="vanished">Имя:</translation>
     </message>
     <message>
         <location filename="mainwindow.ui" line="316"/>
@@ -1178,7 +949,7 @@ Kernel: %3 %4</source>
         <translation>по:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="509"/>
+        <location filename="mainwindow.ui" line="499"/>
         <source>Find</source>
         <translation>Найти</translation>
     </message>
@@ -1194,131 +965,131 @@ Kernel: %3 %4</source>
         <translation>Имя файла:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="451"/>
+        <location filename="mainwindow.ui" line="441"/>
         <source>Minimal rating:</source>
         <oldsource>Minimal rating</oldsource>
         <translation>Минимальная оценка:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="502"/>
+        <location filename="mainwindow.ui" line="492"/>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="602"/>
+        <location filename="mainwindow.ui" line="592"/>
         <source>Open book</source>
         <translation>Открыть книгу</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="612"/>
+        <location filename="mainwindow.ui" line="602"/>
         <source>Edit matadata</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="635"/>
+        <location filename="mainwindow.ui" line="625"/>
         <source>Libraries</source>
         <translation>Библиотеки</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="648"/>
+        <location filename="mainwindow.ui" line="638"/>
         <source>Options</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="686"/>
+        <location filename="mainwindow.ui" line="676"/>
         <source>Ctrl+1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="696"/>
+        <location filename="mainwindow.ui" line="686"/>
         <source>Tree view</source>
         <translation>Дерево</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="705"/>
+        <location filename="mainwindow.ui" line="695"/>
         <source>Ctrl+2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="721"/>
+        <location filename="mainwindow.ui" line="711"/>
         <source>Collapse all</source>
         <translation>Свернуть всё</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="737"/>
+        <location filename="mainwindow.ui" line="727"/>
         <source>Expand all</source>
         <translation>Развернуть всё</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="993"/>
-        <location filename="mainwindow.cpp" line="2079"/>
+        <location filename="mainwindow.ui" line="983"/>
+        <location filename="mainwindow.cpp" line="2013"/>
         <source>Language</source>
         <translation>Язык</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1044"/>
-        <location filename="mainwindow.ui" line="1101"/>
+        <location filename="mainwindow.ui" line="1034"/>
+        <location filename="mainwindow.ui" line="1091"/>
         <source>&amp;Help</source>
         <translation>&amp;Справка</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1071"/>
+        <location filename="mainwindow.ui" line="1061"/>
         <source>&amp;Add/Edit library</source>
         <translation>&amp;Добавить/обновить библиотеку</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1082"/>
+        <location filename="mainwindow.ui" line="1072"/>
         <source>&amp;Preferences</source>
         <translation>&amp;Настройки</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1085"/>
+        <location filename="mainwindow.ui" line="1075"/>
         <source>Ctrl+Shift+,</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1093"/>
+        <location filename="mainwindow.ui" line="1083"/>
         <source>&amp;About</source>
         <translation>&amp;О программе</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1117"/>
+        <location filename="mainwindow.ui" line="1107"/>
         <source>&amp;Quit</source>
         <translation>&amp;Выход</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1128"/>
+        <location filename="mainwindow.ui" line="1118"/>
         <source>&amp;Libraries</source>
         <translation>&amp;Библиотеки</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1136"/>
+        <location filename="mainwindow.ui" line="1126"/>
         <source>Move to series</source>
         <translation>Перейти к серии</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1144"/>
+        <location filename="mainwindow.ui" line="1134"/>
         <source>&amp;Check/uncheck books</source>
         <translation>&amp;Отметить/снять отметки с книг</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1152"/>
+        <location filename="mainwindow.ui" line="1142"/>
         <source>&amp;Minimize window</source>
         <translation>Св&amp;ернуть окно</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1160"/>
+        <location filename="mainwindow.ui" line="1150"/>
         <source>&amp;Statistics</source>
         <translation>&amp;Статистика</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1165"/>
+        <location filename="mainwindow.ui" line="1155"/>
         <source>Add &amp;books…</source>
         <translation>Добавить &amp;книги…</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="941"/>
-        <location filename="mainwindow.cpp" line="2031"/>
+        <location filename="mainwindow.ui" line="931"/>
+        <location filename="mainwindow.cpp" line="1965"/>
         <source>Name</source>
         <translation>Название</translation>
     </message>
@@ -1328,69 +1099,49 @@ Kernel: %3 %4</source>
         <translation>Заголовок:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="461"/>
+        <location filename="mainwindow.ui" line="451"/>
         <source>Maximum number of books:</source>
         <translation>Выводить не более:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="677"/>
+        <location filename="mainwindow.ui" line="667"/>
         <source>List view</source>
         <translation>Список</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="586"/>
+        <location filename="mainwindow.ui" line="576"/>
         <source>Send to device</source>
         <translation>Отправить на устройство</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="622"/>
+        <location filename="mainwindow.ui" line="612"/>
         <source>Select/unselect books</source>
         <translation>Отметить/снять отметки с книг</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="964"/>
-        <location filename="mainwindow.cpp" line="2055"/>
+        <location filename="mainwindow.ui" line="954"/>
+        <location filename="mainwindow.cpp" line="1989"/>
         <source>Size</source>
         <translation>Размер</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="972"/>
-        <location filename="mainwindow.cpp" line="1955"/>
-        <location filename="mainwindow.cpp" line="2061"/>
+        <location filename="mainwindow.ui" line="962"/>
+        <location filename="mainwindow.cpp" line="1889"/>
+        <location filename="mainwindow.cpp" line="1995"/>
         <source>Mark</source>
         <translation>Оценка</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="980"/>
-        <location filename="mainwindow.cpp" line="2067"/>
+        <location filename="mainwindow.ui" line="970"/>
+        <location filename="mainwindow.cpp" line="2001"/>
         <source>Import date</source>
         <oldsource>Add date</oldsource>
         <translation>Добавлена</translation>
     </message>
     <message>
-        <source>Updating</source>
-        <translation type="vanished">Обновление данных</translation>
-    </message>
-    <message>
-        <source>Preferences</source>
-        <translation type="vanished">Настройки</translation>
-    </message>
-    <message>
-        <source>Add/Edit library</source>
-        <translation type="vanished">Управление библиотеками</translation>
-    </message>
-    <message>
-        <source>no tag</source>
-        <translation type="vanished">без тега</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="407"/>
+        <location filename="mainwindow.cpp" line="379"/>
         <source>setup ...</source>
         <translation>настроить ...</translation>
-    </message>
-    <message>
-        <source>Database</source>
-        <translation type="vanished">База данных</translation>
     </message>
     <message>
         <source>This version need new database version. All you old books data will be lost. Continue?</source>
@@ -1405,42 +1156,12 @@ Kernel: %3 %4</source>
 Продолжить?</translation>
     </message>
     <message>
-        <source>Can&apos;t find file: %1</source>
-        <translation type="vanished">Файл не найден: %1</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="37"/>
-        <source>kB</source>
-        <translation>кБ</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="37"/>
-        <source>MB</source>
-        <translation>МБ</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="37"/>
-        <source>GB</source>
-        <translation>ГБ</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="37"/>
-        <source>TB</source>
-        <translation>ТБ</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="37"/>
-        <source>PB</source>
-        <translation>ПБ</translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="1645"/>
-        <location filename="mainwindow.cpp" line="1648"/>
+        <location filename="mainwindow.cpp" line="1638"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location filename="library.cpp" line="407"/>
+        <location filename="library.cpp" line="390"/>
         <source>unknown author</source>
         <translation>неизвестный автор</translation>
     </message>
@@ -1449,17 +1170,17 @@ Kernel: %3 %4</source>
         <translation type="vanished">Выберите директорию</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1940"/>
+        <location filename="mainwindow.cpp" line="1873"/>
         <source>Save as</source>
         <translation>Сохранить как</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="2686"/>
+        <location filename="mainwindow.cpp" line="2611"/>
         <source>Send to ...</source>
         <translation>Отправить на ...</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1777"/>
+        <location filename="mainwindow.cpp" line="1710"/>
         <source>Books</source>
         <translation>Книги</translation>
     </message>
@@ -1468,18 +1189,18 @@ Kernel: %3 %4</source>
         <translation type="vanished">Файлы книг</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="811"/>
+        <location filename="mainwindow.ui" line="801"/>
         <source>Filter:</source>
         <translation>Фильтр:</translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="1001"/>
-        <location filename="mainwindow.cpp" line="2085"/>
+        <location filename="mainwindow.ui" line="991"/>
+        <location filename="mainwindow.cpp" line="2019"/>
         <source>Format</source>
         <translation>Формат</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1776"/>
+        <location filename="mainwindow.cpp" line="1709"/>
         <source>Select books to add</source>
         <translation>Выберите книги</translation>
     </message>
@@ -1487,13 +1208,19 @@ Kernel: %3 %4</source>
 <context>
     <name>QApplication</name>
     <message>
-        <location filename="options.cpp" line="346"/>
-        <location filename="options.cpp" line="347"/>
-        <location filename="options.cpp" line="348"/>
-        <location filename="options.cpp" line="349"/>
         <source>Save as</source>
         <oldsource>Send as</oldsource>
-        <translation>Сохранить как</translation>
+        <translation type="vanished">Сохранить как</translation>
+    </message>
+    <message>
+        <location filename="options.cpp" line="442"/>
+        <source>Save as is</source>
+        <translation>Сохранить как есть</translation>
+    </message>
+    <message>
+        <location filename="options.cpp" line="450"/>
+        <source>Save as </source>
+        <translation>Сохранить как </translation>
     </message>
 </context>
 <context>
@@ -1504,7 +1231,7 @@ Kernel: %3 %4</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="126"/>
+        <location filename="settingsdlg.cpp" line="131"/>
         <source>Common</source>
         <translation>Общие</translation>
     </message>
@@ -1540,9 +1267,14 @@ Kernel: %3 %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="613"/>
-        <source>Base Url:</source>
+        <location filename="settingsdlg.ui" line="286"/>
+        <source>freeLib.sqlite</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="599"/>
+        <source>Base Url:</source>
+        <translation>Базовый URL</translation>
     </message>
     <message>
         <source>Export settings:</source>
@@ -1564,13 +1296,13 @@ Kernel: %3 %4</source>
         <translation>Путь к файлу базы данных:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="129"/>
+        <location filename="settingsdlg.cpp" line="134"/>
         <source>Export</source>
         <translation>Экспорт</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="581"/>
-        <location filename="settingsdlg.ui" line="824"/>
+        <location filename="settingsdlg.ui" line="655"/>
+        <location filename="settingsdlg.ui" line="869"/>
         <source>Port:</source>
         <translation>Порт:</translation>
     </message>
@@ -1620,65 +1352,60 @@ Kernel: %3 %4</source>
         <translation type="vanished">светлая</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="327"/>
-        <location filename="settingsdlg.ui" line="495"/>
+        <location filename="settingsdlg.ui" line="336"/>
+        <location filename="settingsdlg.ui" line="486"/>
         <source>Profile:</source>
         <translation>Профиль:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="363"/>
+        <location filename="settingsdlg.ui" line="372"/>
         <source>Add profile</source>
         <translation>Добавить профиль</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="379"/>
+        <location filename="settingsdlg.ui" line="388"/>
         <source>Remove profile</source>
         <translation>Удалить профиль</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="395"/>
+        <location filename="settingsdlg.ui" line="404"/>
         <source>Open export settings</source>
         <translation>Загрузить настройки экспорта</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="398"/>
+        <location filename="settingsdlg.ui" line="407"/>
         <source>Open</source>
         <translation>Загрузить</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="420"/>
+        <location filename="settingsdlg.ui" line="429"/>
         <source>Save export settings</source>
         <oldsource>Save export settings as</oldsource>
         <translation>Сохранить настройки экспорта</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="423"/>
+        <location filename="settingsdlg.ui" line="432"/>
         <source>Save</source>
         <oldsource>Save as</oldsource>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="455"/>
+        <location filename="settingsdlg.ui" line="464"/>
         <source>Extended characters in the file name</source>
         <translation>Расширенный набор символов в имени файла</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="470"/>
-        <source>&lt;b&gt;kindlegen&lt;/b&gt; is not installed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="settingsdlg.ui" line="1076"/>
+        <location filename="settingsdlg.ui" line="1121"/>
         <source>Use system fonts</source>
         <translation>Использовать системный шрифт</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="1136"/>
+        <location filename="settingsdlg.ui" line="1239"/>
         <source>Books list</source>
         <translation>Список книг</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="1197"/>
+        <location filename="settingsdlg.ui" line="1139"/>
         <source>Sidebar</source>
         <translation>Боковая панель</translation>
     </message>
@@ -1691,18 +1418,18 @@ Kernel: %3 %4</source>
         <translation type="obsolete">Списки</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="136"/>
+        <location filename="settingsdlg.cpp" line="141"/>
         <source>Network</source>
         <translation>Сеть</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="553"/>
+        <location filename="settingsdlg.ui" line="544"/>
         <source>OPDS/Web server</source>
         <oldsource>HTTP/OPDS server</oldsource>
         <translation>OPDS/Web сервер</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="565"/>
+        <location filename="settingsdlg.ui" line="583"/>
         <source>Enable</source>
         <oldsource>Ebable</oldsource>
         <translation>Включен</translation>
@@ -1712,75 +1439,110 @@ Kernel: %3 %4</source>
         <translation type="vanished">по умолчанию</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="670"/>
+        <location filename="settingsdlg.ui" line="728"/>
         <source>Password protection</source>
         <translation>Использовать пароль для входа</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="705"/>
+        <location filename="settingsdlg.ui" line="763"/>
         <source>User:</source>
         <translation>Пользователь:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="663"/>
+        <location filename="settingsdlg.ui" line="719"/>
         <source>Show annotation</source>
         <translation>Показывать аннотацию</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="656"/>
+        <location filename="settingsdlg.ui" line="712"/>
         <source>Show covers</source>
         <translation>Показывать обложки</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="636"/>
+        <location filename="settingsdlg.ui" line="705"/>
         <source>Books per page:</source>
         <oldsource>Books per page</oldsource>
         <translation>Выводить книг на страницу:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="743"/>
+        <location filename="settingsdlg.ui" line="609"/>
+        <source>key (*.pem *.key)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="612"/>
+        <source>Select Private Key File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="622"/>
+        <source>certificate (*.pem *.crt *.cer)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="625"/>
+        <source>Select Certificate File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="635"/>
+        <source>Private Key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="662"/>
+        <source>Certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="788"/>
         <source>Proxy server</source>
         <translation>Прокси сервер</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="784"/>
+        <location filename="settingsdlg.ui" line="829"/>
         <source>Proxy type:</source>
         <translation>Тип прокси:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="839"/>
+        <location filename="settingsdlg.ui" line="884"/>
         <source>No proxy</source>
         <translation>Отключен</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="857"/>
+        <location filename="settingsdlg.ui" line="902"/>
         <source>Host name:</source>
         <translation>Адрес сервера:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="777"/>
+        <location filename="settingsdlg.ui" line="1246"/>
+        <source>Book info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.ui" line="822"/>
         <source>User name:</source>
         <translation>Пользователь:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="698"/>
-        <location filename="settingsdlg.ui" line="831"/>
+        <location filename="settingsdlg.ui" line="770"/>
+        <location filename="settingsdlg.ui" line="876"/>
         <source>Password:</source>
         <translation>Пароль:</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="286"/>
+        <location filename="settingsdlg.ui" line="295"/>
         <source>Save settings in application folder</source>
         <oldsource>Move settings to file</oldsource>
         <translation>Хранить настройки в директории программы</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="350"/>
+        <location filename="settingsdlg.ui" line="359"/>
         <source>Default</source>
         <translation>по умолчанию</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="144"/>
+        <location filename="settingsdlg.cpp" line="149"/>
         <source>Postprocessing tools</source>
         <translation>Утилиты постобработки</translation>
     </message>
@@ -1790,19 +1552,19 @@ Kernel: %3 %4</source>
         <translation type="vanished">Имя выходного файла</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="1268"/>
-        <location filename="settingsdlg.cpp" line="816"/>
+        <location filename="settingsdlg.ui" line="1333"/>
+        <location filename="settingsdlg.cpp" line="869"/>
         <source>Load default</source>
         <translation>Настройки по умолчанию</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="448"/>
+        <location filename="settingsdlg.ui" line="457"/>
         <source>Uncheck successfully export</source>
         <oldsource>Uncheck seccesfully export</oldsource>
         <translation>Снимать отметку с экспортированных книг</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="981"/>
+        <location filename="settingsdlg.ui" line="1026"/>
         <source>%fn - file name without extension
 %f - file name
 %d - path to file</source>
@@ -1815,50 +1577,50 @@ Kernel: %3 %4</source>
 %d - путь к файлу</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="1014"/>
+        <location filename="settingsdlg.ui" line="1059"/>
         <source>Name</source>
         <translation>Название</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="1024"/>
+        <location filename="settingsdlg.ui" line="1069"/>
         <source>Params</source>
         <translation>Параметры</translation>
     </message>
     <message>
-        <location filename="utilites.cpp" line="389"/>
+        <location filename="utilites.cpp" line="374"/>
         <source>Dropcaps</source>
         <translation>Буквица</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="140"/>
+        <location filename="settingsdlg.cpp" line="145"/>
         <source>Program</source>
         <translation>Программы</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="927"/>
+        <location filename="settingsdlg.ui" line="972"/>
         <source>Ext</source>
         <translation>Расширение</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="932"/>
-        <location filename="settingsdlg.ui" line="1019"/>
+        <location filename="settingsdlg.ui" line="977"/>
+        <location filename="settingsdlg.ui" line="1064"/>
         <source>Application</source>
         <translation>Приложение</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="965"/>
-        <location filename="settingsdlg.ui" line="1056"/>
+        <location filename="settingsdlg.ui" line="1010"/>
+        <location filename="settingsdlg.ui" line="1101"/>
         <source>Add</source>
         <translation>Добавить</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="958"/>
-        <location filename="settingsdlg.ui" line="1063"/>
+        <location filename="settingsdlg.ui" line="1003"/>
+        <location filename="settingsdlg.ui" line="1108"/>
         <source>Del</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="441"/>
+        <location filename="settingsdlg.ui" line="450"/>
         <source>Close dialog after export</source>
         <translation>Закрыть диалог после завершения</translation>
     </message>
@@ -1872,68 +1634,72 @@ Kernel: %3 %4</source>
         <translation type="vanished">Параграфы</translation>
     </message>
     <message>
-        <location filename="utilites.cpp" line="387"/>
+        <location filename="utilites.cpp" line="372"/>
         <source>Top level captions</source>
         <translation>Заголовки верхнего уровня</translation>
     </message>
     <message>
-        <location filename="utilites.cpp" line="388"/>
+        <location filename="utilites.cpp" line="373"/>
         <source>Captions</source>
         <oldsource>Caption</oldsource>
         <translation>Заголовки</translation>
     </message>
     <message>
-        <location filename="utilites.cpp" line="390"/>
+        <location filename="utilites.cpp" line="375"/>
         <source>Footnotes</source>
         <oldsource>Footnote</oldsource>
         <translation>Сноски</translation>
     </message>
     <message>
-        <location filename="settingsdlg.ui" line="1184"/>
-        <location filename="utilites.cpp" line="391"/>
+        <location filename="settingsdlg.ui" line="1197"/>
+        <location filename="utilites.cpp" line="376"/>
         <source>Annotation</source>
         <translation>Аннотация</translation>
     </message>
     <message>
-        <location filename="utilites.cpp" line="392"/>
+        <location filename="utilites.cpp" line="377"/>
         <source>Poems</source>
         <oldsource>Poem</oldsource>
         <translation>Стихи</translation>
     </message>
     <message>
-        <location filename="utilites.cpp" line="393"/>
+        <location filename="utilites.cpp" line="378"/>
         <source>Epigraph</source>
         <translation>Эпиграф</translation>
     </message>
     <message>
-        <location filename="utilites.cpp" line="394"/>
+        <location filename="utilites.cpp" line="379"/>
         <source>Book</source>
         <translation>Книга</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="158"/>
+        <location filename="settingsdlg.ui" line="283"/>
         <source>Move to ...</source>
         <translation>Переместить ...</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="611"/>
+        <location filename="settingsdlg.cpp" line="610"/>
         <source>Send to ...</source>
         <translation>Сохранить в ...</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="132"/>
         <source>fb2 to MOBI/AZW3/EPUB conversion</source>
-        <translation>Конвертация из fb2 в MOBI/AZW3/EPUB</translation>
+        <translation type="vanished">Конвертация из fb2 в MOBI/AZW3/EPUB</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="148"/>
+        <location filename="settingsdlg.cpp" line="153"/>
         <source>Fonts</source>
         <translation>Шрифты</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="426"/>
+        <location filename="settingsdlg.ui" line="280"/>
         <source>Select database directory</source>
         <translation>Выбор директории базы данных</translation>
+    </message>
+    <message>
+        <location filename="settingsdlg.cpp" line="137"/>
+        <source>Conversion</source>
+        <translation>Конвертация</translation>
     </message>
     <message>
         <location filename="settingsdlg.cpp" line="655"/>
@@ -1947,37 +1713,37 @@ Kernel: %3 %4</source>
         <translation>Вы уверены, что хотите удалить текущие настройки экспорта?</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="816"/>
+        <location filename="settingsdlg.cpp" line="869"/>
         <source>Are you sure you want to load the default settings?</source>
         <translation>Вы уверены, что хотите загрузить настройки по умолчанию?</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="869"/>
+        <location filename="settingsdlg.cpp" line="950"/>
         <source>Save profile</source>
         <translation>Сохранить профиль</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="933"/>
+        <location filename="settingsdlg.cpp" line="1002"/>
         <source>Open profile</source>
         <translation>Загрузить профиль</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="936"/>
+        <location filename="settingsdlg.cpp" line="1005"/>
         <source>Load profile</source>
         <translation>Загрузить профиль</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="936"/>
+        <location filename="settingsdlg.cpp" line="1005"/>
         <source>How to load profile?</source>
         <translation>Выберите вариант загрузки профиля.</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="937"/>
+        <location filename="settingsdlg.cpp" line="1006"/>
         <source>Replace current</source>
         <translation>Заменить текущий</translation>
     </message>
     <message>
-        <location filename="settingsdlg.cpp" line="938"/>
+        <location filename="settingsdlg.cpp" line="1007"/>
         <source>Load to new</source>
         <translation>Создать новый</translation>
     </message>
@@ -2065,22 +1831,22 @@ Kernel: %3 %4</source>
 <context>
     <name>fb2mobi</name>
     <message>
-        <location filename="fb2mobi/fb2mobi.cpp" line="37"/>
+        <location filename="fb2mobi/fb2mobi.cpp" line="32"/>
         <source>Contents</source>
         <translation>Содержание</translation>
     </message>
     <message>
-        <location filename="fb2mobi/fb2mobi.cpp" line="47"/>
+        <location filename="fb2mobi/fb2mobi.cpp" line="41"/>
         <source>Abstract</source>
         <translation>Аннотация</translation>
     </message>
     <message>
-        <location filename="fb2mobi/fb2mobi.cpp" line="48"/>
+        <location filename="fb2mobi/fb2mobi.cpp" line="42"/>
         <source>Notes</source>
         <translation>Примечания</translation>
     </message>
     <message>
-        <location filename="fb2mobi/fb2mobi.cpp" line="1316"/>
+        <location filename="fb2mobi/fb2mobi.cpp" line="1311"/>
         <source>Footnotes</source>
         <translation>Сноски</translation>
     </message>
@@ -2088,16 +1854,16 @@ Kernel: %3 %4</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="main.cpp" line="229"/>
-        <location filename="main.cpp" line="277"/>
-        <location filename="main.cpp" line="336"/>
-        <location filename="main.cpp" line="367"/>
+        <location filename="main.cpp" line="265"/>
+        <location filename="main.cpp" line="313"/>
+        <location filename="main.cpp" line="372"/>
+        <location filename="main.cpp" line="403"/>
         <source>Library not found!</source>
         <translation>Библиотека не найдена!</translation>
     </message>
     <message>
-        <location filename="main.cpp" line="292"/>
-        <location filename="main.cpp" line="294"/>
+        <location filename="main.cpp" line="329"/>
+        <location filename="main.cpp" line="331"/>
         <source>Enter librarry name</source>
         <translation>Введите имя библиотеки</translation>
     </message>
@@ -2110,9 +1876,9 @@ Kernel: %3 %4</source>
         <translation type="vanished">Книги по сериям</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1967"/>
-        <location filename="opds_server.cpp" line="1983"/>
-        <location filename="opds_server.cpp" line="2003"/>
+        <location filename="opds_server.cpp" line="2042"/>
+        <location filename="opds_server.cpp" line="2058"/>
+        <location filename="opds_server.cpp" line="2077"/>
         <source>Books by ABC</source>
         <translation>Книги по алфавиту</translation>
     </message>
@@ -2126,7 +1892,7 @@ Kernel: %3 %4</source>
         <translation type="vanished">Следующая страница</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1197"/>
+        <location filename="opds_server.cpp" line="1305"/>
         <source>Download</source>
         <translation>Скачать</translation>
     </message>
@@ -2135,80 +1901,82 @@ Kernel: %3 %4</source>
         <translation type="vanished">Предыдущая страница</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1420"/>
-        <location filename="opds_server.cpp" line="1445"/>
-        <location filename="opds_server.cpp" line="1666"/>
-        <location filename="opds_server.cpp" line="1773"/>
+        <location filename="opds_server.cpp" line="1545"/>
+        <location filename="opds_server.cpp" line="1568"/>
+        <location filename="opds_server.cpp" line="1757"/>
+        <location filename="opds_server.cpp" line="1856"/>
         <source>Books by authors</source>
         <translation>По авторам</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1389"/>
-        <location filename="opds_server.cpp" line="1420"/>
+        <location filename="opds_server.cpp" line="1514"/>
+        <location filename="opds_server.cpp" line="1545"/>
         <source>Finding books by authors</source>
         <translation>Поиск книг по авторам</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="785"/>
+        <location filename="opds_server.cpp" line="854"/>
+        <location filename="opds_server.cpp" line="935"/>
         <source>Book language:</source>
         <translation>Язык книг:</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="791"/>
+        <location filename="opds_server.cpp" line="859"/>
+        <location filename="opds_server.cpp" line="952"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1392"/>
-        <location filename="opds_server.cpp" line="1421"/>
+        <location filename="opds_server.cpp" line="1517"/>
+        <location filename="opds_server.cpp" line="1546"/>
         <source>Finding books by series</source>
         <oldsource>Finding books by sequences</oldsource>
         <translation>Поиск книг по сериям</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1421"/>
-        <location filename="opds_server.cpp" line="1446"/>
-        <location filename="opds_server.cpp" line="1885"/>
-        <location filename="opds_server.cpp" line="1916"/>
-        <location filename="opds_server.cpp" line="1943"/>
-        <location filename="opds_server.cpp" line="2382"/>
-        <location filename="opds_server.cpp" line="2489"/>
+        <location filename="opds_server.cpp" line="1546"/>
+        <location filename="opds_server.cpp" line="1569"/>
+        <location filename="opds_server.cpp" line="1961"/>
+        <location filename="opds_server.cpp" line="1992"/>
+        <location filename="opds_server.cpp" line="2018"/>
+        <location filename="opds_server.cpp" line="2423"/>
+        <location filename="opds_server.cpp" line="2519"/>
         <source>Books by series</source>
         <translation>Книги по сериям</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1422"/>
-        <location filename="opds_server.cpp" line="1447"/>
-        <location filename="opds_server.cpp" line="2681"/>
-        <location filename="opds_server.cpp" line="2731"/>
+        <location filename="opds_server.cpp" line="1547"/>
+        <location filename="opds_server.cpp" line="1570"/>
+        <location filename="opds_server.cpp" line="2699"/>
         <location filename="opds_server.cpp" line="2748"/>
-        <location filename="opds_server.cpp" line="2786"/>
-        <location filename="opds_server.cpp" line="2800"/>
+        <location filename="opds_server.cpp" line="2765"/>
+        <location filename="opds_server.cpp" line="2802"/>
+        <location filename="opds_server.cpp" line="2816"/>
         <source>Books by genre</source>
         <translation>Книги по жанру</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1395"/>
-        <location filename="opds_server.cpp" line="1422"/>
+        <location filename="opds_server.cpp" line="1520"/>
+        <location filename="opds_server.cpp" line="1547"/>
         <source>Finding books by genre</source>
         <translation>Поиск книг по жанру</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1568"/>
-        <location filename="opds_server.cpp" line="2863"/>
-        <location filename="opds_server.cpp" line="2941"/>
-        <location filename="opds_server.cpp" line="2964"/>
-        <location filename="opds_server.cpp" line="3027"/>
-        <location filename="opds_server.cpp" line="3052"/>
+        <location filename="opds_server.cpp" line="1691"/>
+        <location filename="opds_server.cpp" line="2875"/>
+        <location filename="opds_server.cpp" line="2954"/>
+        <location filename="opds_server.cpp" line="2977"/>
+        <location filename="opds_server.cpp" line="3045"/>
+        <location filename="opds_server.cpp" line="3072"/>
         <source>Finding authors</source>
         <oldsource>Search authors: </oldsource>
         <translation>Поиск авторов</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1399"/>
-        <location filename="opds_server.cpp" line="2836"/>
-        <location filename="opds_server.cpp" line="2946"/>
-        <location filename="opds_server.cpp" line="3028"/>
+        <location filename="opds_server.cpp" line="1524"/>
+        <location filename="opds_server.cpp" line="2848"/>
+        <location filename="opds_server.cpp" line="2959"/>
+        <location filename="opds_server.cpp" line="3048"/>
         <source>Finding books by title</source>
         <translation>Поиск книг по названию</translation>
     </message>
@@ -2222,12 +1990,12 @@ Kernel: %3 %4</source>
         <translation type="vanished">Поиск книг по названию/автору:</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1515"/>
+        <location filename="opds_server.cpp" line="1632"/>
         <source>Find</source>
         <translation>Найти</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="2756"/>
+        <location filename="opds_server.cpp" line="2773"/>
         <source>Books of genre</source>
         <translation>Книги жанра</translation>
     </message>
@@ -2237,65 +2005,66 @@ Kernel: %3 %4</source>
         <translation type="vanished">авторов на</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1645"/>
-        <location filename="opds_server.cpp" line="1751"/>
-        <location filename="opds_server.cpp" line="2361"/>
-        <location filename="opds_server.cpp" line="2703"/>
-        <location filename="opds_server.cpp" line="2754"/>
-        <location filename="opds_server.cpp" line="2877"/>
-        <location filename="opds_server.cpp" line="2908"/>
-        <location filename="opds_server.cpp" line="2976"/>
-        <location filename="opds_server.cpp" line="2997"/>
+        <location filename="opds_server.cpp" line="1736"/>
+        <location filename="opds_server.cpp" line="1834"/>
+        <location filename="opds_server.cpp" line="2402"/>
+        <location filename="opds_server.cpp" line="2498"/>
+        <location filename="opds_server.cpp" line="2722"/>
+        <location filename="opds_server.cpp" line="2771"/>
+        <location filename="opds_server.cpp" line="2890"/>
+        <location filename="opds_server.cpp" line="2921"/>
+        <location filename="opds_server.cpp" line="2989"/>
+        <location filename="opds_server.cpp" line="3010"/>
         <source>books</source>
         <oldsource> books </oldsource>
         <translation>книг</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1889"/>
-        <location filename="opds_server.cpp" line="1917"/>
-        <location filename="opds_server.cpp" line="1944"/>
-        <location filename="opds_server.cpp" line="2195"/>
-        <location filename="opds_server.cpp" line="2212"/>
-        <location filename="opds_server.cpp" line="2232"/>
+        <location filename="opds_server.cpp" line="1965"/>
+        <location filename="opds_server.cpp" line="1993"/>
+        <location filename="opds_server.cpp" line="2019"/>
+        <location filename="opds_server.cpp" line="2270"/>
+        <location filename="opds_server.cpp" line="2286"/>
+        <location filename="opds_server.cpp" line="2305"/>
         <source>Books without series</source>
         <translation>Книги вне серий</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="2042"/>
-        <location filename="opds_server.cpp" line="2082"/>
+        <location filename="opds_server.cpp" line="2117"/>
+        <location filename="opds_server.cpp" line="2157"/>
         <source>books in series</source>
         <translation>Книги в серии</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="2147"/>
-        <location filename="opds_server.cpp" line="2161"/>
-        <location filename="opds_server.cpp" line="2178"/>
-        <location filename="opds_server.cpp" line="2598"/>
-        <location filename="opds_server.cpp" line="2612"/>
-        <location filename="opds_server.cpp" line="2628"/>
+        <location filename="opds_server.cpp" line="2220"/>
+        <location filename="opds_server.cpp" line="2233"/>
+        <location filename="opds_server.cpp" line="2253"/>
+        <location filename="opds_server.cpp" line="2615"/>
+        <location filename="opds_server.cpp" line="2629"/>
+        <location filename="opds_server.cpp" line="2647"/>
         <source>Books of series</source>
         <translation>Книги по сериям</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="2283"/>
-        <location filename="opds_server.cpp" line="2902"/>
-        <location filename="opds_server.cpp" line="2951"/>
-        <location filename="opds_server.cpp" line="2992"/>
-        <location filename="opds_server.cpp" line="3029"/>
-        <location filename="opds_server.cpp" line="3077"/>
+        <location filename="opds_server.cpp" line="2362"/>
+        <location filename="opds_server.cpp" line="2914"/>
+        <location filename="opds_server.cpp" line="2964"/>
+        <location filename="opds_server.cpp" line="3005"/>
+        <location filename="opds_server.cpp" line="3051"/>
+        <location filename="opds_server.cpp" line="3092"/>
         <source>Finding series</source>
         <translation>Поиск серии</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="2322"/>
-        <location filename="opds_server.cpp" line="2421"/>
+        <location filename="opds_server.cpp" line="2381"/>
+        <location filename="opds_server.cpp" line="2467"/>
         <source>series starting with</source>
         <oldsource>sequences starting with</oldsource>
         <translation>серий начинающихся с</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="2985"/>
-        <location filename="opds_server.cpp" line="3043"/>
+        <location filename="opds_server.cpp" line="2998"/>
+        <location filename="opds_server.cpp" line="3065"/>
         <source>Books search</source>
         <translation>Поиск книг</translation>
     </message>
@@ -2308,15 +2077,15 @@ Kernel: %3 %4</source>
         <translation type="vanished">Отправить</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1606"/>
-        <location filename="opds_server.cpp" line="1704"/>
+        <location filename="opds_server.cpp" line="1710"/>
+        <location filename="opds_server.cpp" line="1801"/>
         <source>authors beginning with</source>
         <translation>авторов начинающихся с</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="2022"/>
-        <location filename="opds_server.cpp" line="2062"/>
-        <location filename="opds_server.cpp" line="2103"/>
+        <location filename="opds_server.cpp" line="2096"/>
+        <location filename="opds_server.cpp" line="2137"/>
+        <location filename="opds_server.cpp" line="2177"/>
         <source>Book series</source>
         <oldsource>Book sequences</oldsource>
         <translation>Книжные серии</translation>
@@ -2327,16 +2096,16 @@ Kernel: %3 %4</source>
         <translation type="vanished">Книги в серии</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1881"/>
-        <location filename="opds_server.cpp" line="1914"/>
-        <location filename="opds_server.cpp" line="1940"/>
+        <location filename="opds_server.cpp" line="1957"/>
+        <location filename="opds_server.cpp" line="1990"/>
+        <location filename="opds_server.cpp" line="2015"/>
         <source>Books by</source>
         <translation>Книги автора</translation>
     </message>
     <message>
-        <location filename="opds_server.cpp" line="1893"/>
-        <location filename="opds_server.cpp" line="1918"/>
-        <location filename="opds_server.cpp" line="1945"/>
+        <location filename="opds_server.cpp" line="1969"/>
+        <location filename="opds_server.cpp" line="1994"/>
+        <location filename="opds_server.cpp" line="2020"/>
         <source>All books</source>
         <translation>Книги по алфавиту</translation>
     </message>

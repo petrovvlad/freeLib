@@ -21,12 +21,14 @@ public:
     ~ExportFrame();
     void Save(ExportOptions *pExportOptions);
     void Load(const ExportOptions *pExportOptions);
-    ExportFormat outputFormat();
+    BookFormat outputFormat();
+    Converter converter();
     bool getUseForHttp();
     void setUseForHttp(bool bUse);
 
 signals:
     void OutputFormatChanged();
+    void ConverterChanged();
     void UseForHttpChanged(int state);
 public slots:
     void UpdateToolComboBox(const QString &sCurrentTool = u""_s);
@@ -35,6 +37,7 @@ private slots:
     void onRadioDeviceToggled(bool checked);
     void onRadioEmailToggled(bool checked);
     void onOutputFormatChanged(int index);
+    void onConverterChanged(int index);
     void onConnectionTypeChanged(const QString &text);
     void onOriginalFileNameChanged(int state);
     void onPostprocessingCopyChanged(int state);

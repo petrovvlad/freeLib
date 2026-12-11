@@ -207,9 +207,12 @@ int main(int argc, char *argv[])
                 std::cout << "id\tlibrary\n"
                              "----------------------------------------------------------\n";
                 std::vector<uint> vIdLib;
+#if __cplusplus >= 202302L
+                vIdLib = std::ranges::to<std::vector<uint>> (g::libs | std::views::keys);
+#else
                 std::ranges::copy(g::libs | std::views::keys, std::back_inserter(vIdLib));
+#endif
                 std::ranges::sort(vIdLib);
-                // for(const auto &iLib :g::libs){
                 for(auto idLib :vIdLib){
                     const auto &lib = g::libs.at(idLib);
                     std::cout << idLib << "\t" << lib.name.toStdString() << "\n";
@@ -439,6 +442,9 @@ int main(int argc, char *argv[])
     QString HomeDir;
     if(QStandardPaths::standardLocations(QStandardPaths::HomeLocation).count() > 0)
         HomeDir = QStandardPaths::standardLocations(QStandardPaths::HomeLocation).at(0);
+
+    g::converterInstalled[Converter::kindlegen] = kindlegenInstalled();
+    g::converterInstalled[Converter::fbc] = fbcInstalled();
 
     auto  settings = GetSettings();
     bool bDefault = !QFile::exists(settings->fileName());
