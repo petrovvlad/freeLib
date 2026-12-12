@@ -180,7 +180,9 @@ bool ExportThread::convert(const std::vector<QBuffer *> &vOutBuff, uint idLib, c
         QFileInfo fiSrc(sOutFiles.front());
         sCurrentOutFile = fiSrc.path() % u"/"_s % fiSrc.completeBaseName() % u"."_s % sExt;
         QStringList args = {u"convert"_s, u"--to"_s, sFormat, sOutFiles.front(), u"-o"_s, sCurrentOutFile};
-
+        QString sFbcConfigFile = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + u"/fbc.yaml"_s;
+        if(QFile::exists(sFbcConfigFile))
+            args << u"-c"_s << sFbcConfigFile;
         QProcess::execute(u"fbc"_s, args);
     }
 
