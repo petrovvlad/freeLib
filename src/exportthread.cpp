@@ -21,6 +21,8 @@
 #include <KIO/MkdirJob>
 #endif
 
+#include <yaml-cpp/yaml.h>
+
 #include "SmtpClient/src/smtpclient.h"
 #include "SmtpClient/src/mimeattachment.h"
 #include "SmtpClient/src/mimetext.h"
@@ -58,6 +60,31 @@ void validateFileName(QUrl &url)
         sPath.replace(re, u""_s);
         url.setPath(sPath);
     }
+}
+
+void generateFbcYaml()
+{
+    static QString sFbcYaml = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + u"/fbc.yaml"_s;
+    if(QFile::exists(sFbcYaml))
+        return;
+
+    YAML::Node config;
+    config["logging"]["file"]["level"] = "none";
+    std::ostringstream oss;
+    oss << config;
+
+    QFile file(sFbcYaml);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        LogWarning << "Не удалось открыть файл для записи." << file.errorString();
+        return;
+    }
+
+    QTextStream out(&file);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    out.setCodec("UTF-8");
+#endif
+    out << QString::fromStdString(oss.str());
+
 }
 
 ExportThread::ExportThread(const ExportOptions *pExportOptions) :
@@ -179,10 +206,9 @@ bool ExportThread::convert(const std::vector<QBuffer *> &vOutBuff, uint idLib, c
         QString sExt = g::stringExt.at(pExportOptions_->format);
         QFileInfo fiSrc(sOutFiles.front());
         sCurrentOutFile = fiSrc.path() % u"/"_s % fiSrc.completeBaseName() % u"."_s % sExt;
-        QStringList args = {u"convert"_s, u"--to"_s, sFormat, sOutFiles.front(), u"-o"_s, sCurrentOutFile};
-        QString sFbcConfigFile = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + u"/fbc.yaml"_s;
-        if(QFile::exists(sFbcConfigFile))
-            args << u"-c"_s << sFbcConfigFile;
+        generateFbcYaml();
+        static QString sFbcYaml = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + u"/fbc.yaml"_s;
+        QStringList args = {u"convert"_s,u"-c"_s, sFbcYaml, u"--to"_s, sFormat, sOutFiles.front(), u"-o"_s, sCurrentOutFile};
         QProcess::execute(u"fbc"_s, args);
     }
 

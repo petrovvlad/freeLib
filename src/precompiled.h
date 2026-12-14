@@ -2,11 +2,13 @@
 #include <chrono>
 #include <iostream>
 #include <ranges>
+#include <set>
 #include <typeinfo>
 #include <unistd.h>
 #include <unordered_set>
 #include <vector>
 
+#include <yaml-cpp/yaml.h>
 
 #ifdef USE_QUAZIP
 #ifdef QUAZIP_STATIC

@@ -215,6 +215,19 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     endforeach( file_i )
 endif()
 
+include(FetchContent)
+set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(YAML_CPP_BUILD_CONTRIB OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  yaml-cpp
+  GIT_REPOSITORY    https://github.com
+  GIT_TAG           yaml-cpp-0.9.0
+  GIT_SHALLOW       TRUE
+  FIND_PACKAGE_ARGS 0.7.0
+)
+FetchContent_MakeAvailable(yaml-cpp)
+
 target_link_libraries(freelib PRIVATE
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Network
@@ -222,6 +235,7 @@ target_link_libraries(freelib PRIVATE
     Qt${QT_VERSION_MAJOR}::Sql
     Qt${QT_VERSION_MAJOR}::Xml
     Qt${QT_VERSION_MAJOR}::Concurrent
+    yaml-cpp::yaml-cpp
     )
 
 if(7Z_FOUND)
