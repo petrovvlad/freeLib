@@ -221,7 +221,7 @@ set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_BUILD_CONTRIB OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
   yaml-cpp
-  GIT_REPOSITORY    https://github.com
+  GIT_REPOSITORY    https://github.com/jbeder/yaml-cpp.git
   GIT_TAG           yaml-cpp-0.9.0
   GIT_SHALLOW       TRUE
   FIND_PACKAGE_ARGS 0.7.0
