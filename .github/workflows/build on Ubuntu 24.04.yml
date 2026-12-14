@@ -26,8 +26,8 @@ jobs:
             qt6-svg-dev \
             libdjvulibre-dev \
             libtbb-dev \
-            qtkeychain-qt6-dev
-            
+            qtkeychain-qt6-dev \
+            libyaml-cpp-dev
       - name: Configure CMake
         run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
       - name: Build
