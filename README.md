@@ -2,6 +2,7 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![build on Ubuntu 22.04](https://github.com/petrovvlad/freeLib/actions/workflows/build%20on%20Ubuntu%2022.04.yml/badge.svg?branch=master)](https://github.com/petrovvlad/freeLib/actions/workflows/build%20on%20Ubuntu%2022.04.yml)
 [![build on Ubuntu 24.04](https://github.com/petrovvlad/freeLib/actions/workflows/build%20on%20Ubuntu%2024.04.yml/badge.svg?branch=master)](https://github.com/petrovvlad/freeLib/actions/workflows/build%20on%20Ubuntu%2024.04.yml)
+[![build on Ubuntu 26.04](https://github.com/petrovvlad/freeLib/actions/workflows/build%20on%20Ubuntu%2026.04.yml/badge.svg?branch=master)](https://github.com/petrovvlad/freeLib/actions/workflows/build%20on%20Ubuntu%2026.04.yml)
 
 freeLib - каталогизатор для библиотек LibRusEc и Flibusta
 
@@ -9,7 +10,7 @@ freeLib - каталогизатор для библиотек LibRusEc и Flibu
 ![screenshot](./doc/screenshot.png#gh-light-mode-only)
 ![screenshot](./doc/screenshot-dark.png#gh-dark-mode-only)
 * Создание собственных библиотек на основе файлов FB2(.ZIP), EPUB, FBD.
-* Конвертация в форматы AZW3 (KF8), MOBI, MOBI7 (KF7), EPUB.
+* Конвертация в форматы EPUB, AZW3 (KF8), MOBI, MOBI7 (KF7), EPUB, PDF.
 * Работа с несколькими библиотеками.
 * Импорт библиотек из inpx-файлов.
 * Поиск и фильтрация книг.
@@ -36,16 +37,17 @@ yay -S freelib-git
 ```
 ### Сборка и установка из исходников
 Для конвертации книг в AZW3, MOBI необходимо установить **kindlegen**.
+Для конвертации в EPUB3/AZW3/PDF необходимо установить [fb2cng](https://github.com/rupor-github/fb2cng.git).
 #### Ubuntu
 Установить необходимые компоненты: 
 
 в Ubuntu 26.04
 ```
-sudo apt update && sudo apt install git cmake build-essential qt6-base-dev qt6-httpserver-dev qt6-websockets-dev qt6-svg-dev libtbb-dev qtkeychain-qt6-dev 7zip 7zip-rar
+sudo apt update && sudo apt install git cmake build-essential qt6-base-dev qt6-httpserver-dev qt6-websockets-dev qt6-svg-dev libtbb-dev qtkeychain-qt6-dev 7zip 7zip-rar libyaml-cpp-dev
 ```
 в Ubuntu 25.04
 ```
-sudo apt update && sudo apt install git cmake build-essential qt6-base-dev qt6-httpserver-dev libqt6websockets6-dev qt6-svg-dev libtbb-dev qtkeychain-qt6-dev 7zip 7zip-rar
+sudo apt update && sudo apt install git cmake build-essential qt6-base-dev qt6-httpserver-dev libqt6websockets6-dev qt6-svg-dev libtbb-dev qtkeychain-qt6-dev 7zip 7zip-rar libyaml-cpp-dev
 ```
 в Ubuntu ≥23.04 и <25.04
 ```
