@@ -21,6 +21,8 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
             build-essential \
             qt6-base-dev \
+            qt6-tools-dev \
+            qt6-l10n-tools \
             qt6-httpserver-dev \
             libqt6websockets6-dev \
             qt6-svg-dev \
