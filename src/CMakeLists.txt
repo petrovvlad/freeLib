@@ -168,26 +168,16 @@ if(TBB_FOUND)
     add_compile_definitions(USE_TBB)
 endif()
 
-#configure_file(translations.qrc ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
-#file(COPY ${TS_FILES} DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/translate)
-
 if(UNIX AND NOT APPLE)
     file(COPY xsl/fonts DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/xsl)
 endif(UNIX AND NOT APPLE)
 
 if(FREELIB_QT_MAJOR_VERSION EQUAL 6)
     qt6_add_resources(PROJECT_SOURCES resource.qrc)
-    if(WIN32)
-        qt_add_executable(freelib
-            WIN32
-            MANUAL_FINALIZATION
-            ${PROJECT_SOURCES})
-    else()
-        qt_add_executable(freelib
-            MANUAL_FINALIZATION
-            ${PROJECT_SOURCES}
-        )
-    endif(WIN32)
+    qt_add_executable(freelib
+        MANUAL_FINALIZATION
+        ${PROJECT_SOURCES}
+    )
 else()
     qt5_add_resources(PROJECT_SOURCES resource.qrc)
     add_executable(freelib
@@ -195,25 +185,36 @@ else()
     )
 endif()
 
-#FILE(GLOB TS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.ts")
-#qt5_add_translation(QM_FILES ${TS_FILES})
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core LinguistTools)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools)
+set(LANGUAGES ru en uk)
+set(TS_MODULES language tags)
+set(TS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/translations")
+set(QM_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/translations")
+set(ALL_QM_FILES "")
+file(MAKE_DIRECTORY ${QM_OUTPUT_DIR})
 
-file(GLOB QM_FILES "${CMAKE_CURRENT_SOURCE_DIR}/language_*.qm")
-install(FILES ${QM_FILES} DESTINATION ${DATA_INSTALL_DIR}/translations)
+foreach(LANG ${LANGUAGES})
+    set(LANG_TS_FILES "")
 
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    foreach(MOD ${TS_MODULES})
+        list(APPEND LANG_TS_FILES "${TS_DIR}/${MOD}_${LANG}.ts")
+    endforeach()
+
+    set(MERGED_QM "${QM_OUTPUT_DIR}/${LANG}.qm")
+    list(APPEND ALL_QM_FILES ${MERGED_QM})
+
     add_custom_command(
-        TARGET freelib POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/translations
-        )
-    foreach( file_i ${QM_FILES})
-        add_custom_command(
-            TARGET freelib POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy
-            ${file_i}
-            ${CMAKE_CURRENT_BINARY_DIR}/translations/)
-    endforeach( file_i )
-endif()
+        OUTPUT ${MERGED_QM}
+        COMMAND Qt${QT_VERSION_MAJOR}::lrelease ${LANG_TS_FILES} -qm ${MERGED_QM}
+        DEPENDS ${LANG_TS_FILES}
+        COMMENT "Merging translations for [${LANG}] -> app_${LANG}.qm"
+        VERBATIM
+    )
+endforeach()
+add_custom_target(compile_translations ALL DEPENDS ${ALL_QM_FILES})
+add_dependencies(freelib compile_translations)
+install(FILES ${ALL_QM_FILES} DESTINATION ${DATA_INSTALL_DIR}/translations)
 
 include(FetchContent)
 set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)

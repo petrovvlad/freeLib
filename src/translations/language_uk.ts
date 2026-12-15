@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="uk_UA">
+<TS version="2.1" language="uk">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -28,7 +28,7 @@
         <source>Version %1</source>
         <translation>Версія %1</translation>
     </message>
-     <message>
+    <message>
         <source>Revision: %1</source>
         <translation>Ревізія: %1</translation>
     </message>

@@ -345,16 +345,17 @@ void setLocale(const QString &sLocale)
     else
         translator_qt = std::unique_ptr<QTranslator> (new QTranslator());
 
-    QString sQmFile = QStringLiteral("/translations/language_%1.qm").arg(sLocale.left(2));
-    QString sQmFileFull = QApplication::applicationDirPath() + sQmFile;
-    if(!QFile::exists(sQmFileFull))
-        sQmFileFull = FREELIB_DATA_DIR + sQmFile;
-    if(translator->load(sQmFileFull))
+#ifdef QT_NO_DEBUG
+    QString sQmFile = u"" FREELIB_DATA_DIR "/translations/"_s % sLocale.left(2) % u".qm"_s;
+#else
+    QString sQmFile = QApplication::applicationDirPath() % u"/translations/"_s % sLocale.left(2) % u".qm"_s;
+#endif
+    if(translator->load(sQmFile))
         QApplication::installTranslator(translator.get());
     else
         translator.reset();
 
-    if(translator_qt->load(QStringLiteral("qtbase_%1.qm").arg(sLocale),
+    if(translator_qt->load(u"qtbase_"_s % sLocale % u".qm"_s,
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         QLibraryInfo::location(QLibraryInfo::TranslationsPath)))
 #else

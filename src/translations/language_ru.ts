@@ -84,10 +84,6 @@ Kernel: %3 %4
 </translation>
     </message>
     <message>
-        <source>Debugging mode is enabled.</source>
-        <translation type="vanished">Режим отладки включен.</translation>
-    </message>
-    <message>
         <source>Operating system: %1
 CPU architecture: %2
 Kernel: %3 %4</source>
@@ -403,10 +399,6 @@ Kernel: %3 %4</source>
 <context>
     <name>ExportFrame</name>
     <message>
-        <source>Export</source>
-        <translation type="vanished">Экспорт</translation>
-    </message>
-    <message>
         <location filename="exportframe.ui" line="41"/>
         <source>Export parameters</source>
         <translation>Параметры экспорта</translation>
@@ -590,14 +582,6 @@ Kernel: %3 %4</source>
         <location filename="fontframe.ui" line="178"/>
         <source>Bold</source>
         <translation>Жирный</translation>
-    </message>
-    <message>
-        <source>italic</source>
-        <translation type="vanished">курсив</translation>
-    </message>
-    <message>
-        <source>bold</source>
-        <translation type="vanished">жирный</translation>
     </message>
     <message>
         <location filename="fontframe.cpp" line="82"/>

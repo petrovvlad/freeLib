@@ -48,30 +48,33 @@ SettingsDlg::SettingsDlg(QWidget *parent) :
     ui->ExportList->setColumnWidth(1, 250);
     ui->ExportList->setColumnWidth(2, 150);
 
-    QStringList dirContent = QDir(QApplication::applicationDirPath() + u"/translations"_s).entryList({u"language_*.qm"_s}, QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot);
-    if(dirContent.isEmpty())
-        dirContent = QDir(QStringLiteral(FREELIB_DATA_DIR) + u"/translations"_s).entryList({u"language_*.qm"_s}, QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot);
+#ifdef QT_NO_DEBUG
+    const QString transDir = u"" FREELIB_DATA_DIR "/translations"_s;
+#else
+    const QString transDir = QApplication::applicationDirPath() + u"/translations"_s;
+#endif
+    auto files = QDir(transDir).entryList({u"??.qm"_s}, QDir::Files | QDir::NoDotAndDotDot);
     ui->Language->clear();
-    ui->Language->addItem(u"english"_s, "en_US");
-    ui->Language->setCurrentIndex(0);
-    for(const QString &str: std::as_const(dirContent))
+    for (const QString &sFile : std::as_const(files))
     {
-        QString lang = str.right(str.length()-9);
-        lang = lang.left(lang.length()-3);
-        QLocale loc(lang);
-        ui->Language->addItem(loc.nativeLanguageName(), loc.name());
+        QString sLang = sFile.chopped(3);
+        QLocale loc(sLang);
+        if(sLang == "en")
+            sLang = u"english"_s;
+        else
+            sLang = loc.nativeLanguageName();
+        ui->Language->addItem(sLang, loc.name());
     }
-    dirContent = QDir(u":/language"_s).entryList({u"abc_*.txt"_s}, QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot);
+
+    files = QDir(u":/language"_s).entryList({u"abc_??.txt"_s}, QDir::Files | QDir::NoDotAndDotDot);
     ui->ABC->clear();
     ui->ABC->addItem(u"english"_s);
-    ui->ABC->setCurrentIndex(0);
 
-    for(const QString &str: std::as_const(dirContent))
+    for(const QString &sFile: std::as_const(files))
     {
-        QString lang = str.right(str.length() - 4);
-        lang = lang.left(lang.length() - 4);
-        QLocale loc(lang);
-        ui->ABC->addItem(loc.nativeLanguageName(), lang);
+        const QString sLang = sFile.mid(4, 2);
+        QLocale loc(sLang);
+        ui->ABC->addItem(loc.nativeLanguageName(), sLang);
     }
 
     ui->ApplicationList->setItemDelegateForColumn(1, new FileItemDelegate(this));
