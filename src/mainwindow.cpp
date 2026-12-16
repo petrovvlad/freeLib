@@ -208,7 +208,7 @@ MainWindow::MainWindow(QWidget *parent) :
     }
 #endif
 
-    UpdateTags();
+    updateTags();
     loadGenres();
     loadLibrary(g::idCurrentLib);
     fillLanguages();
@@ -315,7 +315,7 @@ MainWindow::MainWindow(QWidget *parent) :
     addShortcutToToolTip(ui->btnTreeView);
 }
 
-void MainWindow::UpdateTags()
+void MainWindow::updateTags()
 {
     if(!QSqlDatabase::database(u"libdb"_s, false).isOpen())
         return;
@@ -506,11 +506,14 @@ void MainWindow::onReviewLinkClicked(const QUrl &url)
 /*
     Изменение языка интерфейса
 */
-void MainWindow::ChangingLanguage()
+void MainWindow::onChangingLanguage()
 {
-    ui->retranslateUi(this);
+    ui->retranslateUi(this);  
     FillListBooks();
+    SLib &currentLib = g::libs[g::idCurrentLib];
+    currentLib.vSortedLanguages.clear();
     fillLanguages();
+    updateTags();
 }
 
 void MainWindow::FillAlphabet(const QString &sAlphabetName)
@@ -791,7 +794,7 @@ void MainWindow::onTagFilterChanged(int index)
         ui->TagFilter->blockSignals(wasBlocked);
         TagDialog td(this);
         if(td.exec())
-            UpdateTags();
+            updateTags();
     }
     else if(index >= 0)
     {
@@ -850,7 +853,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 void MainWindow::Settings()
 {
     SettingsDlg *pDlg = new SettingsDlg(this);
-    connect(pDlg, &SettingsDlg::ChangingLanguage, this, [this](){this->ChangingLanguage();});
+    connect(pDlg, &SettingsDlg::ChangingLanguage, this, &MainWindow::onChangingLanguage);
     connect(pDlg, &SettingsDlg::ChangeAlphabet, this, &MainWindow::onChangeAlpabet);
     connect(pDlg, &SettingsDlg::ChangingTrayIcon, this, &MainWindow::changingTrayIcon);
     connect(pDlg, &SettingsDlg::ChangeSidebarFont, this, &MainWindow::onUpdateSidebarFont);
@@ -861,7 +864,7 @@ void MainWindow::Settings()
     if(pDlg->exec() == QDialog::Accepted){
         if(g::options.bShowDeleted != pDlg->options_.bShowDeleted || g::options.bUseTag != pDlg->options_.bUseTag)
         {
-            UpdateTags();
+            updateTags();
             saveLibPosition();
             FillAuthors();
             FillGenres();

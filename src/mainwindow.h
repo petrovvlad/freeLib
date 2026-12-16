@@ -40,7 +40,7 @@ public:
 private:
     Ui::MainWindow *ui;
     void fillLanguages();
-    void UpdateTags();
+    void updateTags();
     void saveLibPosition();
 
     HelpDialog *pHelpDlg;
@@ -152,7 +152,7 @@ private slots:
     void moveToSeries(uint id);
     void onTagFilterChanged(int index);
     void onSetTag();
-    void ChangingLanguage();
+    void onChangingLanguage();
     void onReviewLinkClicked(const QUrl &url);
     void onTabWidgetChanged(int index);
     void onLanguageFilterChanged(int index);
