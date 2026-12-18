@@ -17,12 +17,12 @@ TagDialog::TagDialog(QWidget *parent) :
     ui->setupUi(this);
 
     ui->tableWidget->setColumnWidth(0, 140);
-    ui->tableWidget->setColumnWidth(1, 30);
+    ui->tableWidget->setColumnWidth(1, 60);
 
     bool darkTheme = palette().color(QPalette::Window).lightness() < 127;
 
-    QSqlQuery query(QSqlDatabase::database(QStringLiteral("libdb")));
-    query.exec(QStringLiteral("SELECT id, light_theme, dark_theme FROM icon"));
+    QSqlQuery query(QSqlDatabase::database(u"libdb"_s));
+    query.exec(u"SELECT id, light_theme, dark_theme FROM icon"_s);
     while(query.next())
     {
         QPixmap pixIcon;
@@ -39,8 +39,8 @@ TagDialog::TagDialog(QWidget *parent) :
         icons_[idIcon] = pixIcon;
     }
 
-    query.exec(QStringLiteral("SELECT id,name,id_icon FROM tag"));
-    //                                0  1    2
+    query.exec(u"SELECT id,name,id_icon FROM tag"_s);
+    //                  0  1    2
     int con = 0;
     while(query.next())
     {
@@ -48,13 +48,8 @@ TagDialog::TagDialog(QWidget *parent) :
         uint idTag = query.value(0).toUInt();
         uint idIcon = query.value(2).toUInt();
         QString sName = query.value(1).toString().trimmed();
-        bool bLatin1 = true;
-        for(int i=0; i<sName.length(); i++){
-            if(sName.at(i).unicode()>127){
-                bLatin1 = false;
-                break;
-            }
-        }
+        tags_[idTag] = sName;
+        bool bLatin1 = std::ranges::none_of(sName, [](QChar c) { return c.unicode() > 127; });
         if(bLatin1)
             sName = tr(sName.toLatin1().data());
         QTableWidgetItem *itemName = new QTableWidgetItem(sName);
@@ -62,9 +57,9 @@ TagDialog::TagDialog(QWidget *parent) :
         ui->tableWidget->insertRow(ui->tableWidget->rowCount());
         ui->tableWidget->setItem(con, 0, itemName);
         QComboBox *combo = new QComboBox(ui->tableWidget);
-        for(const auto &iIcon :icons_){
-            combo->insertItem(index, iIcon.second, QStringLiteral(""), iIcon.first);
-            if(iIcon.first == idIcon)
+        for(const auto &[id, icon] :icons_){
+            combo->insertItem(index, icon, u""_s, id);
+            if(id == idIcon)
                 combo->setCurrentIndex(index);
             index++;
         }
@@ -95,16 +90,19 @@ void TagDialog::btnOk()
     for(int i=0; i<ui->tableWidget->rowCount(); i++)
     {
         uint id = ui->tableWidget->item(i,0)->data(Qt::UserRole).toUInt();
+        QString sName = ui->tableWidget->item(i,0)->text().trimmed();
+        if(sName == tr(tags_[id].toUtf8().constData()))
+            continue;
         if(id == 0){
             id = ++maxId;
-            query.prepare(QStringLiteral("INSERT INTO tag (id,name,id_icon) VALUES(:id, :name,:id_icon) "));
+            query.prepare(u"INSERT INTO tag (id,name,id_icon) VALUES(:id, :name,:id_icon) "_s);
         }else{
-            query.prepare(QStringLiteral("UPDATE tag SET name=:name, id_icon=:id_icon WHERE id=:id"));
+            query.prepare(u"UPDATE tag SET name=:name, id_icon=:id_icon WHERE id=:id"_s);
         }
-        query.bindValue(QStringLiteral(":id"), id);
-        query.bindValue(QStringLiteral(":name"), ui->tableWidget->item(i,0)->text().trimmed());
+        query.bindValue(u":id"_s, id);
+        query.bindValue(u":name"_s, sName);
         QVariant idIcon = qobject_cast<QComboBox*>(ui->tableWidget->cellWidget(i, 1))->currentData();
-        query.bindValue(QStringLiteral(":id_icon"), idIcon);
+        query.bindValue(u":id_icon"_s, idIcon);
         if(!query.exec()) [[unlikely]]
             LogWarning << query.lastError().text();
     }
@@ -133,22 +131,22 @@ void TagDialog::onDeleteRow()
     if(index>=0){
         QTableWidgetItem *item = ui->tableWidget->item(index, 0);
         uint id = item->data(Qt::UserRole).toUInt();
-        QSqlQuery query(QSqlDatabase::database(QStringLiteral("libdb")));
-        query.prepare(QStringLiteral("SELECT COUNT(id_tag) cnt FROM book_tag WHERE id_tag=:id_tag"));
-        query.bindValue(QStringLiteral(":id_tag"), id);
+        QSqlQuery query(QSqlDatabase::database(u"libdb"_s));
+        query.prepare(u"SELECT COUNT(id_tag) cnt FROM book_tag WHERE id_tag=:id_tag"_s);
+        query.bindValue(u":id_tag"_s, id);
         query.exec();
         query.first();
         uint nCount = query.value(0).toUInt();
         if(nCount == 0){
-            query.prepare(QStringLiteral("SELECT COUNT(id_tag) cnt FROM author_tag WHERE id_tag=:id_tag"));
-            query.bindValue(QStringLiteral(":id_tag"), id);
+            query.prepare(u"SELECT COUNT(id_tag) cnt FROM author_tag WHERE id_tag=:id_tag"_s);
+            query.bindValue(u":id_tag"_s, id);
             query.exec();
             query.first();
             nCount = query.value(0).toUInt();
         }
         if(nCount == 0){
-            query.prepare(QStringLiteral("SELECT COUNT(id_tag) cnt FROM seria_tag WHERE id_tag=:id_tag"));
-            query.bindValue(QStringLiteral(":id_tag"), id);
+            query.prepare(u"SELECT COUNT(id_tag) cnt FROM seria_tag WHERE id_tag=:id_tag"_s);
+            query.bindValue(u":id_tag"_s, id);
             query.exec();
             query.first();
             nCount = query.value(0).toUInt();

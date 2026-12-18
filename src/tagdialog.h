@@ -2,8 +2,6 @@
 #define TAGDIALOG_H
 
 #include <QDialog>
-#include <QMap>
-
 
 namespace Ui {
 class TagDialog;
@@ -20,6 +18,7 @@ public:
 private:
     Ui::TagDialog *ui;
     std::unordered_map<uint, QIcon> icons_;
+    std::unordered_map<uint, QString> tags_;
     std::vector<uint> vIdDeleted_;
 
 private slots:

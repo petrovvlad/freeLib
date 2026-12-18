@@ -195,6 +195,11 @@ void ConversionFrame::setCurrentTab(int index)
     ui->tabWidget->setCurrentIndex(index);
 }
 
+void ConversionFrame::retranslateUi()
+{
+    ui->retranslateUi(this);
+}
+
 void ConversionFrame::onAddCoverLabelChanged(int state)
 {
     bool bChecked = (state == Qt::Checked);

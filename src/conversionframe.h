@@ -20,6 +20,7 @@ public:
     void Load(const ExportOptions *pExportOptions);
     std::vector<QString> Save(ExportOptions *pExportOptions);
     void setCurrentTab(int index);
+    void retranslateUi();
 
 signals:
     void changeTabIndex(int index);

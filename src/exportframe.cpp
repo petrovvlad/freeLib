@@ -242,6 +242,11 @@ void ExportFrame::setUseForHttp(bool bUse)
     ui->checkBoxUseForHttp->setChecked(bUse);
 }
 
+void ExportFrame::retranslateUi()
+{
+    ui->retranslateUi(this);
+}
+
 void ExportFrame::Save(ExportOptions *pExportOptions)
 {
     pExportOptions->sEmailFrom = ui->from_email->text().trimmed();

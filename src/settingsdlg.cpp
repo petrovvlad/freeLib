@@ -117,7 +117,7 @@ SettingsDlg::SettingsDlg(QWidget *parent) :
     connect(ui->trayIcon, &QComboBox::currentIndexChanged, this, &SettingsDlg::onTrayIconCurrentIndexChanged);
     connect(ui->tray_color, &QComboBox::currentIndexChanged, this, &SettingsDlg::onTrayColorCurrentIndexChanged);
     connect(ui->ABC, &QComboBox::currentIndexChanged, this, &SettingsDlg::onChangeAlphabetCombobox);
-    connect(ui->Language, &QComboBox::currentIndexChanged, this, &SettingsDlg::ChangeLanguage);
+    connect(ui->Language, &QComboBox::currentIndexChanged, this, &SettingsDlg::onChangeLanguage);
     connect(ui->sidebarFontSpinBox, &QSpinBox::valueChanged, this, &SettingsDlg::onSidebarSizeFontChanged);
     connect(ui->listFontSpinBox, &QSpinBox::valueChanged, this, &SettingsDlg::onListSizeFontChanged);
     connect(ui->bookInfoSpinBox, &QSpinBox::valueChanged, this, &SettingsDlg::onBookInfoSizeFontChanged);
@@ -129,37 +129,8 @@ SettingsDlg::SettingsDlg(QWidget *parent) :
     connect(ui->BookInfoComboBox, &QFontComboBox::currentFontChanged, this, &SettingsDlg::onBookInfoFontChanged);
     connect(ui->annotationFontComboBox, &QFontComboBox::currentFontChanged, this, &SettingsDlg::onAnnotationFontChanged);
 
-    ui->treeWidget->setColumnWidth(0, 300);
-    auto item = new QTreeWidgetItem(ui->treeWidget);
-    item->setText(0, tr("Common"));
-    item->setData(0, Qt::UserRole, 0);
-    item = new QTreeWidgetItem(ui->treeWidget);
-    item->setText(0, tr("Export"));
-    item->setData(0, Qt::UserRole, 1);
-    itemConversion = new QTreeWidgetItem(item);
-    itemConversion->setText(0, tr("Conversion"));
-    itemConversion->setData(0, Qt::UserRole, 2);
-#ifdef USE_HTTSERVER
-    item = new QTreeWidgetItem(ui->treeWidget);
-    item->setText(0, tr("Network"));
-    item->setData(0, Qt::UserRole, 3);
-#endif
-    item = new QTreeWidgetItem(ui->treeWidget);
-    item->setText(0, tr("Program"));
-    item->setData(0, Qt::UserRole, 4);
-
-    item = new QTreeWidgetItem(ui->treeWidget);
-    item->setText(0, tr("Postprocessing tools"));
-    item->setData(0, Qt::UserRole, 5);
-
-    item = new QTreeWidgetItem(ui->treeWidget);
-    item->setText(0, tr("Fonts"));
-    item->setData(0, Qt::UserRole, 6);
-
-    ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
-
+    fillTree();
     connect(ui->treeWidget, &QTreeWidget::itemSelectionChanged, this, &SettingsDlg::onChangePage);
-
 
 #ifdef USE_HTTSERVER
 #if QT_VERSION < QT_VERSION_CHECK(6, 7, 0)
@@ -200,6 +171,80 @@ void SettingsDlg::showConversionNameItem(int nIndex, bool bShow)
                 item->setFlags(item->flags() & ~Qt::ItemIsEnabled);
         }
     }
+}
+
+namespace {
+enum TreeId {
+    idCommon = 0,
+    idExport,
+    idConversion,
+#ifdef USE_HTTSERVER
+    idNetwork,
+#endif
+    idProgram,
+    idPostprocessing,
+    idFonts
+};
+} // namespace
+
+void SettingsDlg::fillTree()
+{
+    ui->treeWidget->setColumnWidth(0, 300);
+    auto item = new QTreeWidgetItem(ui->treeWidget);
+    item->setData(0, Qt::UserRole, idCommon);
+    item = new QTreeWidgetItem(ui->treeWidget);
+    item->setData(0, Qt::UserRole, idExport);
+    itemConversion = new QTreeWidgetItem(item);
+    itemConversion->setData(0, Qt::UserRole, idConversion);
+#ifdef USE_HTTSERVER
+    item = new QTreeWidgetItem(ui->treeWidget);
+    item->setData(0, Qt::UserRole, idNetwork);
+#endif
+    item = new QTreeWidgetItem(ui->treeWidget);
+    item->setData(0, Qt::UserRole, idProgram);
+    item = new QTreeWidgetItem(ui->treeWidget);
+    item->setData(0, Qt::UserRole, idPostprocessing);
+    item = new QTreeWidgetItem(ui->treeWidget);
+    item->setData(0, Qt::UserRole, idFonts);
+
+    ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
+    retranslateTree();
+}
+
+void SettingsDlg::retranslateTree()
+{
+    auto *tw = ui->treeWidget;
+    if (!tw)
+        return;
+
+    std::function<void(QTreeWidgetItem*)> retranslateItem =
+        [&](QTreeWidgetItem *item) {
+            const int id = item->data(0, Qt::UserRole).toInt();
+            switch (id) {
+            case idCommon: item->setText(0, tr("Common"));
+                break;
+            case idExport: item->setText(0, tr("Export"));
+                break;
+            case idConversion: item->setText(0, tr("Conversion"));
+                break;
+#ifdef USE_HTTSERVER
+            case idNetwork: item->setText(0, tr("Network"));
+                break;
+#endif
+            case idProgram: item->setText(0, tr("Program"));
+                break;
+            case idPostprocessing: item->setText(0, tr("Postprocessing tools"));
+                break;
+            case idFonts: item->setText(0, tr("Fonts"));
+                break;
+            default: break;
+            }
+            for (int i = 0; i < item->childCount(); ++i)
+                retranslateItem(item->child(i));
+        };
+
+    for (int i = 0; i < tw->topLevelItemCount(); ++i)
+        retranslateItem(tw->topLevelItem(i));
 }
 
 void SettingsDlg::LoadSettings()
@@ -447,11 +492,22 @@ void SettingsDlg::onChangePage()
     ui->stackedPages->setCurrentIndex(page);
 }
 
-void SettingsDlg::ChangeLanguage()
+void SettingsDlg::onChangeLanguage()
 {
     options_.sUiLanguageName = ui->Language->currentData().toString();
     ::setLocale(options_.sUiLanguageName);
     ui->retranslateUi(this);
+    retranslateTree();
+    for (int i = 0; i < ui->stackedWidget->count(); ++i) {
+        auto *frame = qobject_cast<ExportFrame*>(ui->stackedWidget->widget(i));
+        if (frame)
+            frame->retranslateUi();
+    }
+    for (int i = 0; i < ui->stackedWidgetConversion->count(); ++i) {
+        auto *frame = qobject_cast<ConversionFrame*>(ui->stackedWidgetConversion->widget(i));
+        if (frame)
+            frame->retranslateUi();
+    }
     emit ChangingLanguage();
 }
 

@@ -106,6 +106,8 @@ private:
 
     void LoadSettings();
     void showConversionNameItem(int nIndex, bool bShow);
+    void fillTree();
+    void retranslateTree();
 
 public slots:
 private slots:
@@ -115,7 +117,7 @@ private slots:
     void DelExt();
     void AddApp();
     void DelApp();
-    void ChangeLanguage();
+    void onChangeLanguage();
     void ExportNameChanged();
     void onAddExport();
     void onDelExport();

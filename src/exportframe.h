@@ -25,6 +25,7 @@ public:
     Converter converter();
     bool getUseForHttp();
     void setUseForHttp(bool bUse);
+    void retranslateUi();
 
 signals:
     void OutputFormatChanged();
