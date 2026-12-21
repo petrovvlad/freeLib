@@ -59,7 +59,7 @@ SettingsDlg::SettingsDlg(QWidget *parent) :
     {
         QString sLang = sFile.chopped(3);
         QLocale loc(sLang);
-        if(sLang == "en")
+        if(sLang == u"en")
             sLang = u"english"_s;
         else
             sLang = loc.nativeLanguageName();
@@ -176,14 +176,14 @@ void SettingsDlg::showConversionNameItem(int nIndex, bool bShow)
 namespace {
 enum TreeId {
     idCommon = 0,
-    idExport,
-    idConversion,
+    idExport = 1,
+    idConversion = 2,
 #ifdef USE_HTTSERVER
-    idNetwork,
+    idNetwork = 3,
 #endif
-    idProgram,
-    idPostprocessing,
-    idFonts
+    idProgram = 4,
+    idPostprocessing = 5,
+    idFonts = 6
 };
 } // namespace
 
