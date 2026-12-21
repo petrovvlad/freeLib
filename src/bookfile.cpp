@@ -30,7 +30,9 @@ BookFile::BookFile(const SLib &lib, uint idBook)
     :bOpen_(false)
 {
     bOpen_ = false;
-    sLibPath_ = RelativeToAbsolutePath(lib.path) + u"/"_s;
+    sLibPath_ = RelativeToAbsolutePath(lib.path);
+    if(!sLibPath_.endsWith('/'))
+        sLibPath_ += u"/"_s;
     idBook_ = idBook;
     const SBook &book = lib.books.at(idBook_);
     sFile_ = book.sFile;
@@ -823,11 +825,11 @@ void BookFile::insertImageInFb2(const QImage &img, const QString &sId, QDomEleme
 
         QString base64 = imageData.toBase64();
 
-        QDomElement binary = doc_.createElement("binary");
-        binary.setAttribute("id", sId);
-        binary.setAttribute("content-type", "image/png");
+        QDomElement binary = doc_.createElement(u"binary"_s);
+        binary.setAttribute(u"id"_s, sId);
+        binary.setAttribute(u"content-type"_s, u"image/png"_s);
         if(prevElement == nullptr || prevElement->isNull()){
-            QDomElement body = root.firstChildElement("body");
+            QDomElement body = root.firstChildElement(u"body"_s);
             root.insertAfter(binary, body);
         }else
             root.insertAfter(binary, *prevElement);
@@ -870,7 +872,7 @@ void BookFile::insertImagesInEpub()
                 QJsonObject obj = json.toObject();
                 
                 QString id = obj[u"id"].toString();
-                int num = obj["num"].toInt();
+                int num = obj[u"num"].toInt();
                 QByteArray imageData;
                 
                 if(num == -1){
