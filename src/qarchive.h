@@ -51,7 +51,7 @@ public:
     QArchive(const QString &sArchivePath);
     QArchive(const QString &sArchivePath, Mode mode);
     QArchive(const QString &sArchivePath, const QString &sFormat, Mode mode);
-    QArchive(const QByteArray data);
+    QArchive(const QByteArray &data);
     QArchive(Mode mode);
     ~QArchive();
 
@@ -92,6 +92,7 @@ private:
 #ifdef USE_LIBARCHIVE
     struct archive *archive_;
     struct archive_entry *entry_;
+    struct archive_entry* acquireEntry();
 #endif //USE_LIBARCHIVE
 
 

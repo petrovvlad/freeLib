@@ -79,7 +79,7 @@ QArchive::QArchive(const QString &sArchivePath, const QString &sFormat, Mode mod
 #endif //USE_BIT7Z
 }
 
-QArchive::QArchive(const QByteArray data)
+QArchive::QArchive(const QByteArray &data)
     : mode_(Mode::read)
 #ifdef USE_LIBARCHIVE
     , archive_(nullptr)
@@ -139,6 +139,16 @@ QString QArchive::find7zLibrary()
 }
 #endif //USE_BIT7Z
 
+#ifdef USE_LIBARCHIVE
+struct archive_entry* QArchive::acquireEntry()
+{
+    if (entry_)
+        archive_entry_free(entry_);
+    entry_ = nullptr;
+    return archive_entry_new();
+}
+#endif //USE_LIBARCHIVE
+
 QArchive::~QArchive()
 {
     close();
@@ -149,6 +159,7 @@ void QArchive::setData(const QByteArray &data)
     close();
     sArchivePath_ = u""_s;
 #ifdef USE_BIT7Z
+    data_.clear();
     data_.reserve(data.size());
     std::ranges::transform(data, std::back_inserter(data_),
                            [](char b) { return static_cast<bit7z::byte_t>(b); });
@@ -166,10 +177,10 @@ void QArchive::setPath(const QString &sArchivePath)
 
 bool QArchive::setCurrentFile(const QString &sFileName, Qt::CaseSensitivity cs)
 {
-    if(!open())
-        return false;
 
 #ifdef USE_BIT7Z
+    if(!open())
+        return false;
     if (!reader_) return false;
     currentIndex_ = -1;
     QString sSearchName = (cs == Qt::CaseSensitive) ? sFileName :sFileName.toCaseFolded();
@@ -184,10 +195,14 @@ bool QArchive::setCurrentFile(const QString &sFileName, Qt::CaseSensitivity cs)
 #endif //USE_BIT7Z
 
 #ifdef USE_LIBARCHIVE
+    if(archive_)
+        close();
+    if(!open())
+        return false;
     if( archive_ ){
         QString sSearchName = (cs==Qt::CaseSensitive) ?sFileName :sFileName.toCaseFolded();
 
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
         bool bFound  = false;
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
             const char *path = archive_entry_pathname_utf8(entry_);
@@ -203,7 +218,6 @@ bool QArchive::setCurrentFile(const QString &sFileName, Qt::CaseSensitivity cs)
             archive_entry_clear(entry_);
         }
         if (!bFound) {
-            LogWarning << "File not found in archive: " << sFileName;
             archive_entry_free(entry_);
             entry_ = nullptr;
             return false;
@@ -214,6 +228,8 @@ bool QArchive::setCurrentFile(const QString &sFileName, Qt::CaseSensitivity cs)
 #endif //USE_LIBARCHIVE
 
 #ifdef USE_QUAZIP
+    if(!open())
+        return false;
     QuaZip::CaseSensitivity qzcs = (cs==Qt::CaseSensitive) ?QuaZip::csSensitive :QuaZip::csInsensitive;
     return zip_.setCurrentFile(sFileName, qzcs);
 #endif //USE_QUAZIP
@@ -224,6 +240,10 @@ bool QArchive::open()
 #ifdef USE_BIT7Z
     if(mode_ == read){
         if (reader_) return true;
+        if (!b7zLib_) {
+            LogWarning << "bit7z library is not available";
+            return false;
+        }
 
         try {
             if (!sArchivePath_.isEmpty()) {
@@ -271,6 +291,12 @@ bool QArchive::open()
         }else{
             LogWarning << "Cannot open archive";
         }
+
+        if (!bSuccess) {
+            archive_read_free(archive_);
+            archive_ = nullptr;
+            return false;
+        }
     }
     else
 #endif //USE_LIBARCHIVE
@@ -317,6 +343,7 @@ void QArchive::close()
 #ifdef USE_BIT7Z
     if(reader_){
         reader_ = nullptr;
+        currentIndex_ = -1;
     }
 #endif //USE_BIT7Z
 #ifdef USE_LIBARCHIVE
@@ -342,14 +369,16 @@ void QArchive::close()
 std::vector<QString> QArchive::fileList()
 {
 #ifdef USE_BIT7Z
-    return fileList("");
+    return fileList(u""_s);
 #else //USE_BIT7Z
     std::vector<QString> vFilesList;
+#ifdef USE_LIBARCHIVE
+    if(archive_)
+        close();
     if(!open())
         return vFilesList;
-#ifdef USE_LIBARCHIVE
     if (archive_) {
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
 
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
             const char *path = archive_entry_pathname_utf8(entry_);
@@ -369,6 +398,8 @@ std::vector<QString> QArchive::fileList()
 
 #ifdef USE_QUAZIP
     {
+        if(!open())
+            return vFilesList;
         auto listFi = zip_.getFileInfoList64();
         for(const auto &fi :std::as_const(listFi)){
             if (!fi.name.endsWith('/'))
@@ -394,9 +425,9 @@ std::vector<QString> QArchive::fileList(const QString &sDir)
             QString path = QString::fromStdString(item.path());
             if (path.isEmpty()) path = QString::fromStdString(item.name());
 
-            if (sDir.isEmpty() || path.startsWith(sDir + "/") || path == sDir) {
+            if (sDir.isEmpty() || path.startsWith(sDir + '/') || path == sDir) {
                 if (item.isDir())
-                    path += "/";
+                    path += '/';
                 vFilesList.push_back(path);
             }
         }
@@ -405,15 +436,17 @@ std::vector<QString> QArchive::fileList(const QString &sDir)
 
 #ifdef USE_LIBARCHIVE
     if (archive_) {
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
 
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
             const char *path = archive_entry_pathname_utf8(entry_);
             if (path) {
                 QString filePath = QString::fromUtf8(path);
-                // Пропускаем директории
-                if (!filePath.endsWith('/')) {
-                    vFilesList.push_back(filePath);
+                if (sDir.isEmpty() || filePath == sDir || filePath.startsWith(sDir + '/')) {
+                    // Пропускаем директории
+                    if (!filePath.endsWith('/')) {
+                        vFilesList.push_back(filePath);
+                    }
                 }
             }
             archive_entry_clear(entry_);
@@ -456,7 +489,7 @@ std::vector<ArchiveFileInfo> QArchive::fileInfoList()
 #endif //USE_BIT7Z
 #ifdef USE_LIBARCHIVE
     if (archive_) {
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
 
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
             ArchiveFileInfo fi;
@@ -496,9 +529,9 @@ std::vector<ArchiveFileInfo> QArchive::fileInfoList()
 QByteArray QArchive::readFile(const QString &sFileName, Qt::CaseSensitivity cs)
 {
     QByteArray result;
+#ifdef USE_BIT7Z
     if(!open())
         return result;
-#ifdef USE_BIT7Z
     if (!reader_) return result;
 
     try {
@@ -513,13 +546,18 @@ QByteArray QArchive::readFile(const QString &sFileName, Qt::CaseSensitivity cs)
             }
         }
     } catch (const bit7z::BitException& ex) {
-        LogWarning  << "bit7z error:" << ex.what();
+        LogWarning  << "bit7z error:" << ex.what() << "Archive: " << sArchivePath_ << "File: " << sFileName;
     }
 #endif //USE_BIT7Z
 
 #ifdef USE_LIBARCHIVE
+    if(archive_)
+        close();
+    if(!open())
+        return result;
+
     if(archive_){
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
         bool found = false;
         QString sSearchName = (cs==Qt::CaseSensitive) ?sFileName :sFileName.toCaseFolded();
 
@@ -558,6 +596,8 @@ QByteArray QArchive::readFile(const QString &sFileName, Qt::CaseSensitivity cs)
 
 #ifdef USE_QUAZIP
     {
+        if(!open())
+            return result;
         QuaZip::CaseSensitivity qzcs = (cs==Qt::CaseSensitive) ?QuaZip::csSensitive :QuaZip::csInsensitive;
         if(!zip_.setCurrentFile(sFileName, qzcs))
         {
@@ -588,16 +628,18 @@ QByteArray QArchive::readFile(const QString &sFileName, size_t size, Qt::CaseSen
 #endif //USE_BIT7Z
 
     QByteArray result;
+#ifdef USE_LIBARCHIVE
+    if(archive_)
+        close();
     if(!open())
         return result;
-#ifdef USE_LIBARCHIVE
     if(archive_){
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
         bool found = false;
         QString sSearchName = (cs==Qt::CaseSensitive) ?sFileName :sFileName.toCaseFolded();
 
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
-            QString currentPath = QString::fromUtf8(archive_entry_pathname_utf8(entry_)).toCaseFolded();
+            QString currentPath = QString::fromUtf8(archive_entry_pathname_utf8(entry_));
             if(cs == Qt::CaseInsensitive)
                 currentPath = currentPath.toCaseFolded();
             if (currentPath == sSearchName) {
@@ -631,6 +673,8 @@ QByteArray QArchive::readFile(const QString &sFileName, size_t size, Qt::CaseSen
 
 #ifdef USE_QUAZIP
     {
+        if(!open())
+            return result;
         QuaZip::CaseSensitivity qzcs = (cs==Qt::CaseSensitive) ?QuaZip::csSensitive :QuaZip::csInsensitive;
         zip_.setCurrentFile(sFileName, qzcs);
         QuaZipFile zipFile(&zip_);
@@ -746,6 +790,10 @@ QByteArray QArchive::readFile()
 void QArchive::writeFile(const QString &sFileName, const QByteArray &data, int method, int level)
 {
 #ifdef USE_BIT7Z
+    if (!b7zLib_) {
+        LogWarning << "bit7z library is not available";
+        return;
+    }
     try {
         std::vector<bit7z::byte_t> v;
         v.reserve(data.size());
@@ -753,12 +801,16 @@ void QArchive::writeFile(const QString &sFileName, const QByteArray &data, int m
                                [](char b) { return static_cast<bit7z::byte_t>(b); });
         if (QFile::exists(sArchivePath_)) {
             bit7z::BitArchiveEditor editor(*b7zLib_, sArchivePath_.toStdString(), bit7z::BitFormat::Zip);
+            editor.setCompressionMethod(static_cast<bit7z::BitCompressionMethod> (method));
+            editor.setCompressionLevel(static_cast<bit7z::BitCompressionLevel> (level));
             editor.addFile(v, sFileName.toStdString());
             editor.applyChanges();
         }else{
 
             bit7z::BitArchiveWriter writer(*b7zLib_, bit7z::BitFormat::Zip);
-
+            writer.setCompressionMethod(static_cast<bit7z::BitCompressionMethod> (method));
+            writer.setCompressionLevel(static_cast<bit7z::BitCompressionLevel> (level));
+            writer.addFile(v, sFileName.toStdString());
             writer.compressTo(sArchivePath_.toStdString());
          }
 
@@ -800,6 +852,10 @@ void QArchive::writeFile(const QString &sFileName, QFile &file, int method, int 
 void QArchive::writeFile(const QString &sSrcFile, const QString &sDstFile, int method, int level)
 {
 #ifdef USE_BIT7Z
+    if (!b7zLib_) {
+        LogWarning << "bit7z library is not available";
+        return;
+    }
     try {
         bit7z::BitArchiveWriter writer(*b7zLib_, sArchivePath_.toStdString(), bit7z::BitFormat::Zip);
         writer.setUpdateMode(bit7z::UpdateMode::Update);
@@ -847,6 +903,10 @@ void collectFiles(const QDir &d, std::vector<QString> &list)
 void QArchive::writeDir(const QString &sSrcDir)
 {
 #ifdef USE_BIT7Z
+    if (!b7zLib_) {
+        LogWarning << "bit7z library is not available";
+        return;
+    }
     try {
         bit7z::BitFileCompressor compressor (*b7zLib_, bit7z::BitFormat::Zip);
         compressor.setUpdateMode(bit7z::UpdateMode::Update);
@@ -896,7 +956,10 @@ bool QArchive::extractFileTo(const QString &sFileName, const QString &sDst)
 #else
                 if(!dstFile.open(QIODevice::WriteOnly))
 #endif //QT_VERSION
-                    throw;
+                {
+                    LogWarning << "Error open file:" << sDst;
+                    return false;
+                }
                 dstFile.write(reinterpret_cast<char*>(buffer.data()), size);
                 dstFile.close();
                 bFound = true;
@@ -915,7 +978,7 @@ bool QArchive::extractFileTo(const QString &sFileName, const QString &sDst)
 #ifdef USE_LIBARCHIVE
     if(archive_){
 
-        entry_  = archive_entry_new();
+        entry_  = acquireEntry();
         bool found = false;
 
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
@@ -996,17 +1059,21 @@ bool QArchive::extractFolderTo(const QString &sSrcDir, const QString &sDstDir)
 #ifdef USE_LIBARCHIVE
     bool bSuccess = false;
     if(archive_){
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
+
+        QString sPrefix = sSrcDir;
+        if(!sPrefix.isEmpty() && sPrefix != u"/"_s && !sPrefix.endsWith('/'))
+            sPrefix += '/';
 
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
             QString currentPath = QString::fromUtf8(archive_entry_pathname_utf8(entry_));
-            if(currentPath.startsWith(sSrcDir)){
-                QString sDistFile = sDstDir + currentPath.mid(sSrcDir.length());
+            if(sSrcDir.isEmpty() || sSrcDir == u"/"_s || currentPath.startsWith(sPrefix)){
+                QString sDistFile = sDstDir + currentPath.mid(sPrefix.length());
                 QDir().mkpath(QFileInfo(sDistFile).path());
                 QFile outFile(sDistFile);
                 if (!outFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
                     LogWarning << "Error open file :" << sDistFile;
-                    break;
+                    continue;
                 }
 
                 int fd = outFile.handle();
@@ -1015,7 +1082,6 @@ bool QArchive::extractFolderTo(const QString &sSrcDir, const QString &sDstDir)
                     bSuccess = true;
                 } else {
                     LogWarning << "Ошибка записи в fd:" << archive_error_string(archive_);
-                    break;
                 }
                 outFile.close();
 
@@ -1058,12 +1124,15 @@ QDateTime QArchive::getMTime(const QString &sFileName, Qt::CaseSensitivity cs)
 
 #ifdef USE_LIBARCHIVE
     if(archive_){
-        entry_ = archive_entry_new();
+        entry_ = acquireEntry();
+        QString sSearchName = (cs == Qt::CaseSensitive) ? sFileName : sFileName.toCaseFolded();
         while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK) {
             const char *path = archive_entry_pathname_utf8(entry_);
             if (path) {
                 QString filePath = QString::fromUtf8(path);
-                if(filePath == sFileName){
+                if(cs == Qt::CaseInsensitive)
+                    filePath = filePath.toCaseFolded();
+                if(filePath == sSearchName){
                     time_t bt = archive_entry_mtime(entry_);
                     if (bt > 0)
                         time = QDateTime::fromSecsSinceEpoch(bt);
@@ -1144,12 +1213,20 @@ uint32_t QArchive::filesCount()
         return 0;
     return reader_->filesCount();
 #endif //USE_BIT7Z
+#ifdef USE_LIBARCHIVE
+    if (archive_) {
+        if (!entry_) entry_ = acquireEntry();
+        uint32_t count = 0;
+        while (archive_read_next_header2(archive_, entry_) == ARCHIVE_OK)
+            ++count;
+        return count;
+    }
+#endif
 #ifdef USE_QUAZIP
     if(!open()) return 0;
     return zip_.getEntriesCount();
 #endif
     return 0;
 }
-
 
 
