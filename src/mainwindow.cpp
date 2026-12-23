@@ -626,13 +626,19 @@ void MainWindow::onSetTag()
     }
     else if(currentListForTag_ == ui->AuthorList)
     {
-        id = ui->AuthorList->selectedItems().at(0)->data(Qt::UserRole).toUInt();
-        setTagAuthor(idTag, id, bSet);
+        const auto selected = ui->AuthorList->selectedItems();
+        if(!selected.empty()){
+            id = selected.first()->data(Qt::UserRole).toUInt();
+            setTagAuthor(idTag, id, bSet);
+        }
     }
     else if(currentListForTag_ == ui->SeriaList)
     {
-        id = ui->SeriaList->selectedItems().at(0)->data(Qt::UserRole).toUInt();
-        setTagSeries(idTag, id, bSet);
+        auto selected = ui->SeriaList->selectedItems();
+        if(!selected.empty()){
+            id = selected.first()->data(Qt::UserRole).toUInt();
+            setTagSeries(idTag, id, bSet);
+        }
     }
 
     //TODO оптимизировать обновление иконок при большом количестве отображаемых авторов/книг
@@ -872,7 +878,7 @@ void MainWindow::Settings()
         }
 #ifdef USE_HTTSERVER
         if( g::options.bOpdsEnable != pDlg->options_.bOpdsEnable || g::options.nHttpPort != pDlg->options_.nHttpPort ||
-            g::options.sCertPath != pDlg->options_.sKeyPath || g::options.sCertPath != pDlg->options_.sKeyPath )
+            g::options.sCertPath != pDlg->options_.sCertPath || g::options.sCertPath != pDlg->options_.sCertPath )
         {
             if(pOpds_ == nullptr && g::options.bOpdsEnable)
                 pOpds_ = std::unique_ptr<opds_server>( new opds_server(this) );            
@@ -907,15 +913,16 @@ std::vector<uint> MainWindow::getCheckedBooks(bool bCheckedOnly)
     FillCheckedItemsBookList(nullptr, false, &vBooks);
     if(vBooks.empty() && !bCheckedOnly)
     {
-        if(ui->Books->selectedItems().count() > 0)
+        const auto selected = ui->Books->selectedItems();
+        if(!selected.empty())
         {
-            if(ui->Books->selectedItems()[0]->childCount() > 0)
-                FillCheckedItemsBookList(ui->Books->selectedItems()[0], true, &vBooks);
+            if(selected.first()->childCount() > 0)
+                FillCheckedItemsBookList(selected.first(), true, &vBooks);
             else
             {
-                if(ui->Books->selectedItems()[0]->type() == ITEM_TYPE_BOOK)
+                if(selected.first()->type() == ITEM_TYPE_BOOK)
                 {
-                    uint idBook = ui->Books->selectedItems()[0]->data(0, Qt::UserRole).toUInt();
+                    uint idBook = selected.first()->data(0, Qt::UserRole).toUInt();
                     vBooks.push_back(idBook);
                 }
             }
@@ -1002,7 +1009,14 @@ void MainWindow::SendToDevice(const ExportOptions &exportOptions)
     if(vBooks.empty())
         return;
     ExportDlg dlg(this);
-    dlg.exec(vBooks, ST_Device, ui->tabWidget->currentIndex() == TabAuthors ?ui->AuthorList->selectedItems()[0]->data(Qt::UserRole).toLongLong() :0, exportOptions);
+    uint idAuthor = 0;
+    if(ui->tabWidget->currentIndex() == TabAuthors)
+    {
+        const auto selected = ui->AuthorList->selectedItems();
+        if(!selected.empty())
+            idAuthor = selected.first()->data(Qt::UserRole).toUInt();
+    }
+    dlg.exec(vBooks, ST_Device, idAuthor, exportOptions);
     uncheckBooks(dlg.vSuccessfulExportBooks);
 }
 
@@ -1011,16 +1025,26 @@ void MainWindow::SendMail(const ExportOptions &exportOptions)
     std::vector<uint> vBooks = getCheckedBooks();
     if(vBooks.empty())
         return;
+    uint idAuthor = 0;
+    if(ui->tabWidget->currentIndex() == TabAuthors)
+    {
+        const auto selected = ui->AuthorList->selectedItems();
+        if(!selected.empty())
+            idAuthor = selected.first()->data(Qt::UserRole).toUInt();
+    }
     ExportDlg dlg(this);
-    dlg.exec(vBooks, ST_Mail, ui->tabWidget->currentIndex() == TabAuthors ?ui->AuthorList->selectedItems()[0]->data(Qt::UserRole).toLongLong() :0, exportOptions);
+    dlg.exec(vBooks, ST_Mail, idAuthor, exportOptions);
+
     uncheckBooks(dlg.vSuccessfulExportBooks);
 }
 
 void MainWindow::onDblClickBook()
 {
-    if(ui->Books->selectedItems().count() == 0)
+    const auto selected = ui->Books->selectedItems();
+
+    if(selected.empty())
         return;
-    QTreeWidgetItem* item = ui->Books->selectedItems()[0];
+    QTreeWidgetItem* item = selected.first();
     if(item->type() != ITEM_TYPE_BOOK)
         return;
     uint idBook = item->data(0, Qt::UserRole).toUInt();
@@ -1366,10 +1390,11 @@ void MainWindow::libraryLoaded()
 void MainWindow::SelectGenre()
 {
     ui->Books->clear();
-    if(ui->GenreList->selectedItems().count() == 0)
+    const auto selected = ui->GenreList->selectedItems();
+    if(selected.empty())
         return;
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-    QTreeWidgetItem* cur_item = ui->GenreList->selectedItems()[0];
+    QTreeWidgetItem* cur_item = selected.first();
     ushort idGenre = cur_item->data(0, Qt::UserRole).toUInt();
     vBooks_.clear();
     SLib& lib = g::libs[g::idCurrentLib];
@@ -1399,11 +1424,12 @@ void MainWindow::SelectGenre()
 void MainWindow::selectSeries()
 {
     ui->Books->clear();
-    if(ui->SeriaList->selectedItems().count() == 0){
+    const auto selected = ui->SeriaList->selectedItems();
+    if(selected.empty()){
         ui->Books->clear();
         return;
     }
-    QListWidgetItem* cur_item = ui->SeriaList->selectedItems().at(0);
+    QListWidgetItem* cur_item = selected.first();
     idCurrentSeries_ = cur_item->data(Qt::UserRole).toUInt();
     vBooks_.clear();
     SLib& lib = g::libs[g::idCurrentLib];
@@ -1427,11 +1453,12 @@ void MainWindow::selectSeries()
 */
 void MainWindow::SelectAuthor()
 {
-    if(ui->AuthorList->selectedItems().count() == 0){
+    const auto selected = ui->AuthorList->selectedItems();
+    if(selected.empty()){
         ui->Books->clear();
         return;
     }
-    QListWidgetItem* pItem = ui->AuthorList->selectedItems().at(0);
+    auto pItem = selected.first();
     idCurrentAuthor_ = pItem->data(Qt::UserRole).toUInt();
     vBooks_.clear();
     SLib &currentLib = g::libs[g::idCurrentLib];
@@ -1459,7 +1486,7 @@ void MainWindow::onSelectBook()
     if(idBook == 0)
     {
         ui->Review->setHtml(u""_s);
-        pCover->setImage(QImage());;
+        pCover->setImage(QImage());
         return;
     }
     idCurrentBook_ = idBook;
@@ -1561,10 +1588,10 @@ void MainWindow::loadBookDetailsAsync(uint idBook)
 
 uint MainWindow::idSelectedBook()
 {
-    auto selectedItems = ui->Books->selectedItems();
-    if(selectedItems.empty())
+    auto selected = ui->Books->selectedItems();
+    if(selected.empty())
         return 0;
-    QTreeWidgetItem* item = selectedItems.first();
+    QTreeWidgetItem* item = selected.first();
     if(item->type() != ITEM_TYPE_BOOK)
         return 0;
     return item->data(0, Qt::UserRole).toUInt();
@@ -1818,9 +1845,9 @@ void MainWindow::onSerachAuthorsChanded(const QString &str)
         FillAuthors();
     }
     if(ui->AuthorList->count() > 0){
-        if(ui->AuthorList->selectedItems().count() == 0)
+        if(ui->AuthorList->selectedItems().empty())
             ui->AuthorList->setCurrentRow(0);
-        auto item = ui->AuthorList->selectedItems()[0];
+        auto item = ui->AuthorList->selectedItems().first();
         ui->AuthorList->scrollToItem(item, QAbstractItemView::EnsureVisible);
     }
     ui->searchAuthor->setClearButtonEnabled(ui->searchAuthor->text().length() > 1);
@@ -1844,9 +1871,9 @@ void MainWindow::onSerachSeriesChanded(const QString &str)
         fillSeries();
     }
     if(ui->SeriaList->count() > 0){
-        if(ui->SeriaList->selectedItems().count() == 0)
+        if(ui->SeriaList->selectedItems().empty())
             ui->SeriaList->setCurrentRow(0);
-        auto item = ui->SeriaList->selectedItems()[0];
+        auto item = ui->SeriaList->selectedItems().first();
         ui->SeriaList->scrollToItem(item, QAbstractItemView::EnsureVisible);
     }
     ui->searchSeries->setClearButtonEnabled(ui->searchSeries->text().length()>1);
@@ -1891,7 +1918,7 @@ void MainWindow::ContextMenu(QPoint point)
             if(item->type() == ITEM_TYPE_BOOK){
                 QMenu *rate = menu.addMenu(tr("Mark"));
                 auto starSize = 16;//rate->fontInfo().pixelSize();
-                QString sStyle = u"QWidget:hover {background: %1;}"_s.arg(palette().color(QPalette::QPalette::Highlight).name());
+                QString sStyle = u"QWidget:hover {background: %1;}"_s.arg(palette().color(QPalette::Highlight).name());
                 for(int i=0; i<=5; i++){
                     QWidgetAction *labelAction = new QWidgetAction(rate);
                     QLabel *label = new QLabel(rate);
@@ -2031,7 +2058,10 @@ void MainWindow::HeaderContextMenu(QPoint /*point*/)
 void MainWindow::moveToSeries(uint id)
 {
     SLib& lib = g::libs[g::idCurrentLib];
-    QString sFirstLetter = lib.series[id].sName.at(0).toUpper();
+    const QString sName = lib.series[id].sName;
+    if(sName.isEmpty())
+        return;
+    QString sFirstLetter = sName.at(0).toUpper();
     ui->searchSeries->setText(sFirstLetter);
     ui->tabWidget->setCurrentIndex(TabSeries);
     ui->SeriaList->clearSelection();
@@ -2069,6 +2099,9 @@ void MainWindow::moveToGenre(uint id)
 void MainWindow::moveToAuthor(uint id)
 {
     SLib& lib = g::libs[g::idCurrentLib];
+    const QString sName = lib.authors[id].getName();
+    if(sName.isEmpty())
+        return;
     QString sFirstLetter = lib.authors[id].getName().at(0);
     ui->searchAuthor->setText(sFirstLetter);
     ui->tabWidget->setCurrentIndex(TabAuthors);
@@ -2158,7 +2191,6 @@ void MainWindow::FillAuthors()
                 item->setIcon(getTagIcon(author.idTags));
             if(idCurrentAuthor_ == idAuthor)
                 selectedItem = item;
-
             {
                 std::lock_guard<std::mutex> guard(m);
                 vItems.push_back(item);
@@ -2220,9 +2252,9 @@ void MainWindow::fillSeries()
 
     std::vector<uint> vIdSeries;
 #if __cplusplus >= 202302L
-    vIdSeries = std::ranges::to<std::vector<uint>> (mCounts | std::views::keys);
+    vIdSeries = mCounts | std::views::keys | std::ranges::to<std::vector>();
 #else
-    vIdSeries.reserve(mCounts.size());
+    vIdSeries.resize(mCounts.size());
     std::ranges::copy(mCounts | std::views::keys, vIdSeries.begin());
 #endif
     sort(vIdSeries, [&series](uint id1, uint id2)
@@ -2280,7 +2312,7 @@ void MainWindow::FillGenres()
         if(IsBookInList(book, idTagFilter))
         {
             for(auto iGenre: book.vIdGenres)
-                mCounts[iGenre]++;
+                mCounts.at(iGenre)++;
         }
     });
 
@@ -2376,14 +2408,15 @@ void MainWindow::FillListBooks(const std::vector<uint> &vBooks, const std::vecto
     ui->Books->clear();
     SLib &lib = g::libs[g::idCurrentLib];
 
-    bool bSeriesInTree;
+    bool bSeriesInTree = true;
     uint idCurrentSeries;
-    if(ui->tabWidget->currentIndex() == 1){
-        bSeriesInTree = false;
-        QListWidgetItem* cur_item = ui->SeriaList->selectedItems().at(0);
-        idCurrentSeries = cur_item->data(Qt::UserRole).toUInt();
-    }else
-        bSeriesInTree = true;
+    if(ui->tabWidget->currentIndex() == TabSeries){
+        const auto selected = ui->SeriaList->selectedItems();
+        if(!selected.isEmpty()){
+            bSeriesInTree = false;
+            idCurrentSeries = selected.first()->data(Qt::UserRole).toUInt();
+        }
+    }
 
     for( uint idBook: vBooks) {
         SBook &book = lib.books[idBook];
@@ -2533,7 +2566,8 @@ void MainWindow::FillListBooks(const std::vector<uint> &vBooks, const std::vecto
             if(book.bDeleted)
             {
                 QBrush brush(QColor::fromRgb(96, 96, 96));
-                for (int i = 0; i != 7; ++i)
+                auto count = itemBook->columnCount();
+                for (int i = 0; i != count; ++i)
                     itemBook->setForeground(i, brush);
             }
 
@@ -2657,6 +2691,11 @@ void MainWindow::updateExportMenuState()
     const auto actions = menu->actions();
     for(QAction* action: actions )
     {
+        const int idOption = action->data().toInt();
+        if(idOption < 0){
+            action->setEnabled(true);
+            continue;
+        }
         const ExportOptions &exportOptions = g::options.vExportOptions.at(action->data().toUInt());
         bool bEnabled = std::ranges::any_of(g::conversions, [&](const auto &entry) {
             const auto &[c,i,e] = entry;
@@ -2850,7 +2889,7 @@ void MainWindow::onUpdateAnnotationFont(const QFont &font)
 {
     auto idBook = idSelectedBook();
     if(g::activeBooks.contains(idBook)){
-        auto bookFile = g::activeBooks.at(idCurrentBook_);
+        auto bookFile = g::activeBooks.at(idBook);
         fillReview(*bookFile, font.family(), font.pointSize());
     }
 }
