@@ -91,17 +91,22 @@ void TagDialog::btnOk()
     {
         uint id = ui->tableWidget->item(i,0)->data(Qt::UserRole).toUInt();
         QString sName = ui->tableWidget->item(i,0)->text().trimmed();
-        if(sName == tr(tags_[id].toUtf8().constData()))
-            continue;
+        QVariant idIcon = qobject_cast<QComboBox*>(ui->tableWidget->cellWidget(i, 1))->currentData();
         if(id == 0){
             id = ++maxId;
             query.prepare(u"INSERT INTO tag (id,name,id_icon) VALUES(:id, :name,:id_icon) "_s);
+            query.bindValue(u":name"_s, sName);
         }else{
-            query.prepare(u"UPDATE tag SET name=:name, id_icon=:id_icon WHERE id=:id"_s);
+            auto itTag = tags_.find(id);
+            if(itTag != tags_.end() && sName == tr(itTag->second.toUtf8().constData())){
+                // Имя не изменилось - обновляем только иконку
+                query.prepare(u"UPDATE tag SET id_icon=:id_icon WHERE id=:id"_s);
+            }else{
+                query.prepare(u"UPDATE tag SET name=:name, id_icon=:id_icon WHERE id=:id"_s);
+                query.bindValue(u":name"_s, sName);
+            }
         }
         query.bindValue(u":id"_s, id);
-        query.bindValue(u":name"_s, sName);
-        QVariant idIcon = qobject_cast<QComboBox*>(ui->tableWidget->cellWidget(i, 1))->currentData();
         query.bindValue(u":id_icon"_s, idIcon);
         if(!query.exec()) [[unlikely]]
             LogWarning << query.lastError().text();
@@ -152,7 +157,7 @@ void TagDialog::onDeleteRow()
             nCount = query.value(0).toUInt();
         }
 
-        if(nCount ==0 || QMessageBox::question(nullptr,tr("Tags"),tr("This tag is used. Do you want to delete this tag anyway?"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes){
+        if(nCount ==0 || QMessageBox::question(this,tr("Tags"),tr("This tag is used. Do you want to delete this tag anyway?"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes){
             ui->tableWidget->removeRow(index);
             vIdDeleted_.push_back(id);
         }
